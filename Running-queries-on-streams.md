@@ -45,79 +45,18 @@ The `t` column represents the end of every 5-minute window.
 SELECT
   toAreaId(lon, lat) AS area,
   isStart,
-  TUMBLE_END(rowTime, INTERVAL '5' MINUTE) AS t,
+  TUMBLE_END(rideTime, INTERVAL '5' MINUTE) AS t,
   COUNT(*) AS cnt
-FROM TaxiRides
+FROM Rides
 WHERE isInNYC(lon, lat)
 GROUP BY
   toAreaId(lon, lat),
   isStart,
-  TUMBLE(rowTime, INTERVAL '5' MINUTE)
+  TUMBLE(rideTime, INTERVAL '5' MINUTE)
 HAVING COUNT(*) >= 5;
 ```
 
-The query filters out events that do not start in New York City. It uses a tumbling window of 5 minutes on the `rowTime` time attribute. The result is grouped by the area id, the `isStart` flag, and the tumbling window. For every group, we return the area id, the `isStart` flag, the end boundary of the window, and the aggregated count. We only return counts that are equal or greater than 5.
-
-----
-</details>
-
-## Compute the Ride Duration
-
-In this exercise we want to compute the duration of every taxi ride, i.e., the time between its start and end event, in minutes. This means that we need to join start event and end event based on the ride id. 
-
-We are only interested in rides that start and end in New York City and take less than two hours. 
-
-<details>
-<summary>Click here for hints.</summary>
-
-----
-* Filter the `TaxiRides` table to separate start and end events.
-* Use a time-windowed join to associate the start and end events of a ride. Only join an end event if it arrives within 2 hours after a start event has arrived.
-* Use the provided `timeDiff` function to return the difference of two timestamps in milliseconds.
-
-----
-</details>
-
-<br>
-The output should look similar to:
-
-```
-rideId        durationMin
- 52693                 13
- 46868                 24
- 53226                 12
- 53629                 11
- 55651                  7
- 43220                 31
- 53082                 12
- 54716                  9
- 55125                  9
- 57211                  4
- 44795                 28
- 53563                 12
-```
-
-<details>
-<summary>Click to see the solution.</summary>
-
-----
-```sql
-SELECT
-  s.rideId,
-  timeDiff(s.rowTime, e.rowTime) / 60000 AS durationMin
-FROM
-  (SELECT * FROM TaxiRides WHERE isStart AND isInNYC(lon, lat)) s,
-  (SELECT * FROM TaxiRides WHERE NOT isStart AND isInNYC(lon, lat)) e
-WHERE
-  s.rideId = e.rideId AND
-  e.rowTime BETWEEN s.rowTime AND s.rowTime + INTERVAL '2' HOUR;
-```
-
-This query performs a time-windowed join between two subqueries. The first subquery `s` returns the start events within New York City. The second subquery `e` returns the end events within New York City.
-
-Both tables are joined on the `rideId` column. Additionally, the `WHERE` clause specifies time constraints between an end event and a start event. This ensures to only join two taxi rides if the end event arrives within 2 hours after the start event.
-
-The resulting `durationMin` column contains the duration between both timestamps in minutes.
+The query filters out events that do not start in New York City. It uses a tumbling window of 5 minutes on the `rideTime` time attribute. The result is grouped by the area id, the `isStart` flag, and the tumbling window. For every group, we return the area id, the `isStart` flag, the end boundary of the window, and the aggregated count. We only return counts that are equal or greater than 5.
 
 ----
 </details>
@@ -162,7 +101,7 @@ psgCnt         cnt
 SELECT
   psgCnt,
   COUNT(*) AS cnt
-FROM TaxiRides
+FROM Rides
 WHERE isInNYC(lon, lat) AND isStart
 GROUP BY
   psgCnt;
@@ -214,14 +153,14 @@ area       isStart      t                               cnt
 SELECT
   toAreaId(lon, lat) AS area,
   isStart,
-  CEIL(rowTime TO HOUR) AS t,
+  CEIL(rideTime TO HOUR) AS t,
   COUNT(*) AS cnt
-FROM TaxiRides
+FROM Rides
 WHERE isInNYC(lon, lat)
 GROUP BY
   toAreaId(lon, lat),
   isStart,
-  CEIL(rowTime TO HOUR)
+  CEIL(rideTime TO HOUR)
 HAVING COUNT(*) > 60;
 ```
 
@@ -232,19 +171,19 @@ The query is a typical `SELECT FROM GROUP BY` query. After filtering by rides in
 
 # Combining Streaming and Materializing Operations
 
-The following exercises process data by continuously updating their results with input from streaming operations. Queries produce updates and deletions.
+The following exercise processes data by continuously updating its results with input from streaming operations. Queries produce updates and deletions.
 
-## Average Ride Duration per Area
+## Average Number of Persons Leaving an Area Per Hour
 
-For this exercise, you should compute the average duration of departing rides for each area in New York City. You can reuse the query of the previous _Compute the Ride Duration_ exercise.
+For this exercise, you should compute for each area in New York City the average number of persons that are leaving the area per hour.
 
 <details>
 <summary>Click here for hints.</summary>
 
 ----
-* You can register the query of the _Compute the Ride Duration_ exercise as a `VIEW`.
+* Each ride is represented by two events. Filter out all end events for accurate counts.
 * Use the provided `toAreaId` to convert coordinates to an area id.
-
+* Compute the result in two steps: First compute for every hour the number of leaving passengers per area; second compute for each area the average number of leaving passengers per hour using the first result.
 ----
 </details>
 
@@ -252,18 +191,16 @@ For this exercise, you should compute the average duration of departing rides fo
 The output should look similar to:
 
 ```
-area            avgDurationMin
-55787                       11
-34327                       17
-49329                       18
-50548                       11
-59826                       13
-55551                       15
-69314                       15
-64323                       18
-55566                       15
-48061                       16
-37828                        9
+area             avgPsgLeaving
+28354                         1
+67799                         4
+55785                         9
+59545                        11
+56780                        77
+48062                       120
+54034                        38
+51802                        11
+46866                         1
 ```
 
 <details>
@@ -272,23 +209,25 @@ area            avgDurationMin
 ----
 ```sql
 SELECT
-  toAreaId(s.lon, s.lat) AS area,
-  AVG(timeDiff(s.rowTime, e.rowTime) / 60000) AS avgDurationMin
+  area,
+  AVG(psgSum) AS avgPsgLeaving
 FROM
-  (SELECT * FROM TaxiRides WHERE isStart AND isInNYC(lon, lat)) s,
-  (SELECT * FROM TaxiRides WHERE NOT isStart AND isInNYC(lon, lat)) e
-WHERE
-  s.rideId = e.rideId AND
-  e.rowTime BETWEEN s.rowTime AND s.rowTime + INTERVAL '2' HOUR
+  (SELECT 
+     toAreaId(lon, lat) AS area,
+     TUMBLE_END(rideTime ,INTERVAL '1' HOUR) AS t,
+     SUM(psgCnt) AS psgSum
+   FROM 
+     Rides
+   WHERE 
+     isStart AND isInNYC(lon, lat)
+   GROUP BY
+     toAreaId(lon, lat),
+     TUMBLE(rideTime, INTERVAL '1' HOUR))
 GROUP BY
-  toAreaId(s.lon, s.lat);
+  area;
 ```
 
-This query performs a time-windowed join between two subqueries. The first subquery `s` returns the start events within New York City. The second subquery `e` returns the end events within New York City.
-
-Both tables are joined on the `rideId` column. Additionally, the `WHERE` clause specifies time constraints between an end event and a start event. This ensures to only join two taxi rides if the end event arrives within 2 hours after the start event.
-
-The joined records are grouped by the id of the departure area and the average ride duration is computed and updated from all rides of a departure area.
+The query defines a subquery which uses an hourly tumbling window to compute every hour the number of passengers leaving an area. The subquery produces a streaming result that is grouped by area to compute for every area the average number of people leaving per hour.
 
 ----
 </details>
@@ -315,7 +254,7 @@ We are only interested in rides that depart from New York City.
 The output should look similar to:
 
 ```
-areaId                   rowTime       peopleCnt
+areaId                  rideTime       peopleCnt
   45881     2013-01-01 00:00:56.0              12
   45881     2013-01-01 00:01:02.0              14
   53283     2013-01-01 00:02:00.0              11
@@ -336,19 +275,19 @@ areaId                   rowTime       peopleCnt
 ```sql
 SELECT
   areaId,
-  rowTime,
+  rideTime,
   peopleCnt
 FROM
   (
     SELECT
       areaId,
-      rowTime,
+      rideTime,
       SUM(psgCnt) OVER w AS peopleCnt
     FROM
-      (SELECT toAreaId(lon, lat) AS areaId, rowTime, psgCnt FROM TaxiRides WHERE isStart)
+      (SELECT toAreaId(lon, lat) AS areaId, rideTime, psgCnt FROM Rides WHERE isStart)
     WINDOW w AS (
       PARTITION BY areaId
-      ORDER BY rowTime RANGE BETWEEN INTERVAL '10' MINUTE PRECEDING AND CURRENT ROW
+      ORDER BY rideTime RANGE BETWEEN INTERVAL '10' MINUTE PRECEDING AND CURRENT ROW
     )
   )
 WHERE peopleCnt > 10;
@@ -356,7 +295,7 @@ WHERE peopleCnt > 10;
 
 The subquery returns all start events with a converted area id. 
 
-The result of the subquery is ordered by time (`rowTime`) and partitioned by area id to compute a running sum of all passengers that left the area within the last 10 minutes. 
+The result of the subquery is ordered by time (`rideTime`) and partitioned by area id to compute a running sum of all passengers that left the area within the last 10 minutes. 
 
 Filter the result on records with a leaving persons count of at least 10.
 

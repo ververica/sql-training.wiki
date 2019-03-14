@@ -8,4 +8,4 @@ Specifically, you will learn
 
 # Slides
 
-* [Table API and SQL Ecosystem](https://github.com/dataArtisans/sql-training/blob/master/slides/03_Flinks_Table_API_and_SQL_Ecosystem.pdf).
+* [Table API and SQL Ecosystem](https://github.com/ververica/sql-training/blob/master/slides/03_Flinks_Table_API_and_SQL_Ecosystem.pdf).

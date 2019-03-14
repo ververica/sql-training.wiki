@@ -1,15 +1,15 @@
-Flink SQL and the SQL CLI client support the `INSERT INTO` clause to write the result of a `SELECT` query into a table. The table must have been previously registered as a _sink table_. The training environment provides two sink tables, `TenMinPsgCnts_sink` and `AreaCnts_sink`, which are described in more details [here](../wiki/Getting-to-Know-the-SQL-CLI-Client#sink-tables).
+Flink SQL and the SQL CLI client support the `INSERT INTO` clause to write the result of a `SELECT` query into a table. The table must have been previously registered as a _sink table_. The training environment provides two sink tables, `Sink_TenMinPsgCnts` and `Sink_AreaCnts`, which are described in more details [here](../wiki/Getting-to-Know-the-SQL-CLI-Client#sink-tables).
 
 # Writing an Append-only Table to Kafka
 
-Specify a query that computes the number of rides that started within the last 10 minutes and write the result of the query to the `TenMinPsgCnts_sink` table.
+Specify a query that computes the number of rides that started within the last 10 minutes and write the result of the query to the `Sink_TenMinPsgCnts` table.
 
-The `TenMinPsgCnts_sink` table is an append-only table stored in an Apache Kafka topic. Being an append-only table, `TenMinPsgCnts_sink` only accepts append-only results, i.e., streams that do not update previously emitted results.
+The `Sink_TenMinPsgCnts` table is an append-only table stored in an Apache Kafka topic. Being an append-only table, `Sink_TenMinPsgCnts` only accepts append-only results, i.e., streams that do not update previously emitted results.
 
-The schema of the query result must exactly match with the schema of the result table. The schema of the `TenMinPsgCnts_sink` table is shown below.
+The schema of the query result must exactly match with the schema of the result table. The schema of the `Sink_TenMinPsgCnts` table is shown below.
 
 ```
-Flink SQL> DESCRIBE TenMinPsgCnts_sink
+Flink SQL> DESCRIBE Sink_TenMinPsgCnts;
 root
  |-- cntStart: Timestamp
  |-- cntEnd: Timestamp
@@ -43,13 +43,13 @@ The result is encoded as JSON and should look as follows.
 
 ----
 ```sql
-INSERT INTO TenMinPsgCnts_sink 
+INSERT INTO Sink_TenMinPsgCnts 
 SELECT 
-  TUMBLE_START(rowTime, INTERVAL '10' MINUTE) AS cntStart, 
-  TUMBLE_END(rowTime, INTERVAL '10' MINUTE) AS cntEnd,
+  TUMBLE_START(rideTime, INTERVAL '10' MINUTE) AS cntStart, 
+  TUMBLE_END(rideTime, INTERVAL '10' MINUTE) AS cntEnd,
   COUNT(*) AS cnt 
-FROM TaxiRides 
-GROUP BY TUMBLE(rowTime, INTERVAL '10' MINUTE);
+FROM Rides 
+GROUP BY TUMBLE(rideTime, INTERVAL '10' MINUTE);
 ```
 
 ----
@@ -57,22 +57,22 @@ GROUP BY TUMBLE(rowTime, INTERVAL '10' MINUTE);
 
 # Writing a Continuously Updating Table to Elasticsearch
 
-Specify a query that computes the number of departing rides per area and write the results to the `AreaCnts_sink` table.
+Specify a query that computes the number of departing rides per area and write the results to the `Sink_AreaCnts` table.
 
-The `AreaCnts_sink` table is an upsert table stored in an Elasticsearch index. Being an upsert table, `AreaCnts_sink` only accepts append-only results or results which can be updated based on a key.
+The `Sink_AreaCnts` table is an upsert table stored in an Elasticsearch index. Being an upsert table, `Sink_AreaCnts` only accepts append-only results or results which can be updated based on a key.
 
-The schema of the query result must exactly match with the schema of the result table. The schema of the `AreaCnts_sink` table is shown below.
+The schema of the query result must exactly match with the schema of the result table. The schema of the `Sink_AreaCnts` table is shown below.
 
 ```
-Flink SQL> DESCRIBE AreaCnts_sink
+Flink SQL> DESCRIBE Sink_AreaCnts;
 root
  |-- areaId: Integer
  |-- cnt: Long
 ```
 
-Elasticsearch offers a REST API that can be accessed at [http://localhost:9200](http://localhost:9200). You can check the status of the `area-cnts` index that backs the `AreaCnts_sink` with the following REST calls:
+Elasticsearch offers a REST API that can be accessed at [http://localhost:9200](http://localhost:9200). You can check the status of the `area-cnts` index that backs the `Sink_AreaCnts` with the following REST calls:
 
-**Note:** Elasticsearch automatically creates the `area-cnts` index when the first query writes to the `AreaCnts_sink` table, i.e., the index stats are not available before the first query is executed.
+**Note:** Elasticsearch automatically creates the `area-cnts` index when the first query writes to the `Sink_AreaCnts` table, i.e., the index stats are not available before the first query is executed.
 
 * List all indicies: [http://localhost:9200/_cat/indices?v](http://localhost:9200/_cat/indices?v)
 * Show details of `area-cnts` index: [http://localhost:9200/area-cnts](http://localhost:9200/area-cnts)
@@ -108,11 +108,11 @@ While a query is running, you should see that the document counters (`_all.prima
 
 ----
 ```sql
-INSERT INTO AreaCnts_sink
+INSERT INTO Sink_AreaCnts
 SELECT
   toAreaId(lon, lat) AS areaId,
   COUNT(*) AS cnt
-FROM TaxiRides
+FROM Rides
 GROUP BY toAreaId(lon, lat);
 ```
 

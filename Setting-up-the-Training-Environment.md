@@ -23,10 +23,10 @@ Docker Compose environments are configured with a YAML file. The default path of
 Get the configuration file for the training environment by cloning our Git repository
 
 ```
-git clone https://github.com/dataartisans/sql-training
+git clone https://github.com/ververica/sql-training
 ```
 
-or downloading the [configuration file](https://raw.githubusercontent.com/dataArtisans/sql-training/master/docker-compose.yml) directly.
+or downloading the [configuration file](https://raw.githubusercontent.com/ververica/sql-training/master/docker-compose.yml) directly.
 
 # Starting the Training Environment
 
@@ -123,20 +123,27 @@ You should see the welcome screen of the CLI client.
 To execute a simple query run
 
 ```bash
-SELECT * FROM TaxiRides;
+SELECT * FROM Rides;
 ```
 
 The CLI client will enter the result visualization mode and display the results.
 
 ```bash
-rideId                    taxiId                  driverId                   isStart                       lon                       lat                   rowTime                    psgCnt
-  9002                2013005566                2013005563                      true                 -73.97846                 40.734467     2013-01-01 00:23:00.0                         5
-  9003                2013003795                2013003792                      true                   -73.974                 40.791603     2013-01-01 00:23:00.0                         3
-  9004                2013000895                2013000892                      true                 -73.95546                 40.779606     2013-01-01 00:23:00.0                         1
-  9005                2013002232                2013002229                      true                 -73.93547                 40.815697     2013-01-01 00:23:00.0                         1
-  9006                2013002618                2013002615                      true                       0.0                       0.0     2013-01-01 00:23:00.0                         1
-  9007                2013006963                2013006959                      true                -73.973404                  40.76393     2013-01-01 00:23:00.0                         1
-  9008                2013006964                2013006960                      true                -74.004845                 40.718998     2013-01-01 00:23:00.0                         1
+rideId                    taxiId                   isStart                       lon                       lat                   rowTime                    psgCnt
+  2706                2013002631                      true                -73.961716                   40.8058     2013-01-01 00:10:00.0                         1
+  2707                2013002632                      true                -73.987404                  40.77599     2013-01-01 00:10:00.0                         1
+  2708                2013002633                      true                 -73.98752                 40.719883     2013-01-01 00:10:00.0                         1
+  2709                2013002634                      true                 -73.99147                 40.712574     2013-01-01 00:10:00.0                         1
+  2710                2013002635                      true                 -73.98552                 40.768192     2013-01-01 00:10:00.0                         1
+  2711                2013002636                      true                -73.870865                 40.773773     2013-01-01 00:10:00.0                         1
+  2712                2013002637                      true                 -73.96637                 40.794533     2013-01-01 00:10:00.0                         1
+  2713                2013002638                      true                -74.009796                 40.738075     2013-01-01 00:10:01.0                         2
+  2714                2013002639                      true                 -73.99565                  40.75974     2013-01-01 00:10:01.0                         1
+  2715                2013002640                      true                 -74.00353                 40.732105     2013-01-01 00:10:01.0                         1
+  2716                2013002641                      true                 -73.96548                 40.790794     2013-01-01 00:10:01.0                         1
+  2717                2013002642                      true                 -74.00452                 40.742096     2013-01-01 00:10:01.0                         1
+  1703                2013001680                     false                 -73.94827                 40.772167     2013-01-01 00:10:02.0                         3
+  2718                2013002643                      true                 -73.99971                  40.71458     2013-01-01 00:10:02.0                         3
 ```
 
 Flink's web UI lists the running query at [http://localhost:8081](http://localhost:8081).

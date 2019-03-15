@@ -8,6 +8,12 @@ The following exercises will teach you when and how to use them.
 
 # Regular (Fully-Materializing) Joins
 
+Regular joins are joins without a temporal join condition. Due to the lack of a temporal join condition, both input tables of the join need to be fully materialized as query state. This can become a problem if one (or both) of the tables infinitely grows unless you configure a query to automatically cleanup stale rows (rows that have not been joined or updated for a certain time).
+
+Regular joins work fine if both input tables are continuously updated but are bounded in sized.
+
+## Compute Per-Taxi Statistics
+
 Compute for each taxi the total number of shifts (i.e., driver changes) and the number of served passengers.
 
 <details>
@@ -58,7 +64,13 @@ Since both subqueries produce updating tables, which are bounded by the number o
 ----
 </details>
 
-# Windowed Join
+# Windowed Joins
+
+A windowed join is a join with a temporal join window predicate. The window predicate defines for two records of both input tables how much their timestamps may be apart from each other to qualify for the join.
+
+Due to the temporal relationship of the input tables, the join operator does not need to maintain any of the input tables completely in state. Instead, only the relevant tail of the stream is kept in state.
+
+## Average Tip per Hour of Day
 
 Compute the average tip per hour of day.
 
@@ -67,7 +79,7 @@ Compute the average tip per hour of day.
 
 ----
 * The tip paid for a ride is contained in the `Fares` table.
-* The `payTime` attribute of the `Fares` record corresponds to the `rideTime` of the corresponding ride's end event.
+* The payment event is expected to happen at most 5 minutes before the trip ends. Hence, the `payTime` timestamp of a `Fares` record is at most 5 minutes earlier and not later than the `rideTime` of the corresponding ride's end event.
 * Use the built-in `CEIL` function to round timestamps to the next full hour. 
 ----
 </details>
@@ -104,12 +116,79 @@ GROUP BY
   CEIL(r.rideTime TO HOUR);
 ```
 
-The query joins ride end events of the `Rides` table with payment events of the `Fares` table on the `rideId` key and their timestamps (the query shown here assumes that a rides is paid within a 5 minute window before the ride end timestamp). After both tables are joined, the query groups by the hour of day (computed using the `CEIL` function) and computes the average tip.
+The query joins ride end events of the `Rides` table with payment events of the `Fares` table on the `rideId` key and their timestamps. The window join condition joins a payment and a ride event if the `payTime` attribute is at most 5 minutes earlier than the `rideTime` attribute. After both tables are joined, the query groups by the hour of day (computed using the `CEIL` function) and computes the average tip.
+
+----
+</details>
+
+## Compute the Ride Duration
+
+In this exercise we want to compute the duration of every taxi ride, i.e., the time between its start and end event, in minutes. This means that we need to join start event and end event based on the ride id. 
+
+We are only interested in rides that start and end in New York City and take less than two hours. 
+
+<details>
+<summary>Click here for hints.</summary>
+
+----
+* Filter the `TaxiRides` table to separate start and end events.
+* Use a time-windowed join to associate the start and end events of a ride. Only join an end event if it arrives within 2 hours after a start event has arrived.
+* Use the provided `timeDiff` function to return the difference of two timestamps in milliseconds.
+
+----
+</details>
+
+<br>
+The output should look similar to:
+
+```
+rideId        durationMin
+ 52693                 13
+ 46868                 24
+ 53226                 12
+ 53629                 11
+ 55651                  7
+ 43220                 31
+ 53082                 12
+ 54716                  9
+ 55125                  9
+ 57211                  4
+ 44795                 28
+ 53563                 12
+```
+
+<details>
+<summary>Click to see the solution.</summary>
+
+----
+```sql
+SELECT
+  s.rideId,
+  timeDiff(s.rideTime, e.rideTime) / 60000 AS durationMin
+FROM
+  (SELECT * FROM Rides WHERE isStart AND isInNYC(lon, lat)) s,
+  (SELECT * FROM Rides WHERE NOT isStart AND isInNYC(lon, lat)) e
+WHERE
+  s.rideId = e.rideId AND
+  e.rideTime BETWEEN s.rideTime AND s.rideTime + INTERVAL '2' HOUR;
+```
+
+This query performs a time-windowed join between two subqueries. The first subquery `s` returns the start events within New York City. The second subquery `e` returns the end events within New York City.
+
+Both tables are joined on the `rideId` column. Additionally, the `WHERE` clause specifies time constraints between an end event and a start event. This ensures to only join two taxi rides if the end event arrives within 2 hours after the start event.
+
+The resulting `durationMin` column contains the duration between both timestamps in minutes.
 
 ----
 </details>
 
 # Temporal Table Join
+
+A temporal table join enriches a streaming table with a temporal table that it maintains. For each record of the streaming table, the join looks up the version of the temporal table that corresponds to the timestamp of current record. 
+
+Due to the temporal condition, the join operator only holds the relevant history of the temporal table in state and does not store the streaming table at all.
+
+## Identify Drivers with many Passengers
 
 Identify all drivers who served in 15 minutes at least 10 passengers.
 

@@ -11,4 +11,4 @@ Specifically, you will learn about
 
 # Slides
 
-* [Introduction into SQL on Flink](https://github.com/ververica/sql-training/blob/master/slides/02_SQL_on_Streams.pdf).
+* [Introduction into SQL on Flink](https://github.com/ververica/sql-training/blob/master/slides/sql-training-02-SQL-on-Streams.pdf).

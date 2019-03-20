@@ -3,7 +3,7 @@
 ----
 Sessions
 
-1. [Introduction into SQL on Flink](Introduction-into-SQL-on-Flink)
+1. [Introduction to SQL on Flink](Introduction-to-SQL-on-Flink)
 2. [Getting to Know the SQL CLI Client](Getting-to-Know-the-SQL-CLI-Client)
 3. [SQL on Streams](SQL-on-streams)
 4. [Running Queries on Streams](Running-queries-on-streams)

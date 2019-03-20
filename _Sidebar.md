@@ -10,7 +10,8 @@ Sessions
 5. [SQL and Table API Ecosystem](SQL-and-Table-API-Ecosystem)
 6. [Writing Query Results to External Tables](Writing-Query-Results-to-External-Tables)
 ----
-Advanced Topics
+
+Advanced Sessions
 
 7. [Joining Streams](Joining-Streams)
 8. [Pattern Matching with MATCH RECOGNIZE](Joining-Streams)

@@ -1,4 +1,4 @@
-This session presents an introduction into SQL on Flink. 
+This session presents an introduction to SQL on Flink. 
 
 Specifically, you will learn about
 

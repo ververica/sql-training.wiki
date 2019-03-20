@@ -9,7 +9,7 @@ Specifically, you will learn about
 
 # Slides
 
-* [Introduction to SQL on Flink](https://github.com/ververica/sql-training/blob/master/slides/01_Introduction_to_Flink_SQL.pdf).
+* [Introduction to SQL on Flink](https://github.com/ververica/sql-training/blob/master/slides/sql-training-01-Intro-to-Flink-SQL.pdf).
 
 # Documentation
 

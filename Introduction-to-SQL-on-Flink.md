@@ -2,14 +2,14 @@ This session presents an introduction to SQL on Flink.
 
 Specifically, you will learn about
 
-* the design goals of SQL on Flink
+* The design goals of SQL on Flink
 * Flink SQL's approach to unified stream/batch processing
-* targeted use cases for SQL on Flink
+* Targeted use cases for SQL on Flink
 * Flink's interactive SQL CLI client
 
 # Slides
 
-* [Introduction into SQL on Flink](https://github.com/ververica/sql-training/blob/master/slides/01_Introduction_to_Flink_SQL.pdf).
+* [Introduction to SQL on Flink](https://github.com/ververica/sql-training/blob/master/slides/01_Introduction_to_Flink_SQL.pdf).
 
 # Documentation
 

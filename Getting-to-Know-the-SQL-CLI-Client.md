@@ -67,7 +67,7 @@ The schema of the `Fares` table is as follows:
 
 ```
 rideId: BIGINT      // the unique id of the ride
-payTime: TIMESTAMP  // the time when the payment was made (same as timestamp of ride end event in Rides table
+payTime: TIMESTAMP  // the time when the payment was made (same as timestamp of ride end event in Rides table)
 payMethod: VARCHAR  // the method of payment (CSH, CRD, DIS, NOC, UNK)
 tip: FLOAT          // the amount of paid tip
 toll: FLOAT         // the amount of paid toll
@@ -97,7 +97,7 @@ The `TenMinPsgCnts_sink` table represents an external _append sink_ that writes 
 It consists of a start time, end time, and count:
 
 ```bash
-Flink SQL> DESCRIBE TenMinPsgCnts_sink;
+Flink SQL> DESCRIBE Sink_TenMinPsgCnts;
 root
  |-- cntStart: Timestamp
  |-- cntEnd: Timestamp
@@ -117,7 +117,7 @@ The `AreaCnts_sink` table represents an external _upsert sink_ that writes to th
 It consists of an area identifier and count:
 
 ```bash
-Flink SQL> DESCRIBE AreaCnts_sink;
+Flink SQL> DESCRIBE Sink_AreaCnts;
 root
  |-- areaId: Integer
  |-- cnt: Long
@@ -183,7 +183,7 @@ The functions are defined as follows:
 
 * `toCoords(areaId: INT): [lon: FLOAT, lat: FLOAT]`: Reverse method of `getAreaId` to compute the longitude and latitude of the center of an area cell.
 
-* `Drivers(ts: TIMESTAMP): Table(taxiId: BIGINT, driverId: BIGINT, usageStartTime: TIMESTAMP)` is a special table-valued function, a so-called [Temporal Table Function](https://ci.apache.org/projects/flink/flink-docs-release-1.7/dev/table/streaming/temporal_tables.html#temporal-table-functions) that returns for a timestamp `ts` for every taxi the driver that most recently used it. We will discuss this function later in more detail.
+* `Drivers(ts: TIMESTAMP): Table(taxiId: BIGINT, driverId: BIGINT, usageStartTime: TIMESTAMP)` is a special table-valued function, a so-called [Temporal Table Function](https://ci.apache.org/projects/flink/flink-docs-release-1.7/dev/table/streaming/temporal_tables.html#temporal-table-functions) that returns for a timestamp `ts` for every taxi the driver that most recently used it. This function will be discussed in the context of joins.
 
 # Views
 

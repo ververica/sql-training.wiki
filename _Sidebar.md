@@ -14,4 +14,4 @@ Sessions
 Advanced Sessions
 
 7. [Joining Dynamic Tables](Joining-Dynamic-Tables)
-8. [Pattern Matching with MATCH RECOGNIZE](Joining-Streams)
+8. [Pattern Matching with MATCH RECOGNIZE](Pattern-Matching)

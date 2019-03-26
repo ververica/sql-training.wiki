@@ -90,9 +90,9 @@ usageStartTime: TIMESTAMP  // the time when the driver starts using the taxi
 
 Sink tables *can* be used as the target of an `INSERT INTO` clause in a SQL query. They *cannot* be used in the `FROM` clause of a SQL query. 
 
-### TenMinPsgCnts_sink
+### Sink_TenMinPsgCnts
 
-The `TenMinPsgCnts_sink` table represents an external _append sink_ that writes to the Apache Kafka topic `TenMinPsgCnts`.
+The `Sink_TenMinPsgCnts` table represents an external _append sink_ that writes to the Apache Kafka topic `TenMinPsgCnts`.
 
 It consists of a start time, end time, and count:
 
@@ -110,9 +110,9 @@ You can monitor the Kafka topic of the `TenMinsPsgCnts` table by running the fol
 docker-compose exec sql-client /opt/kafka-client/bin/kafka-console-consumer.sh --bootstrap-server kafka:9092 --topic TenMinPsgCnts --from-beginning
 ```
 
-### AreaCnts_sink
+### Sink_AreaCnts
 
-The `AreaCnts_sink` table represents an external _upsert sink_ that writes to the Elasticsearch index `area-cnts`.
+The `Sink_AreaCnts` table represents an external _upsert sink_ that writes to the Elasticsearch index `area-cnts`.
 
 It consists of an area identifier and count:
 

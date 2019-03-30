@@ -1,68 +1,16 @@
+# Slides
+
 Flink SQL supports three common ways to join streaming data:
 
 * Regular (Fully-Materializing) Joins
 * Time-Windowed Joins
 * Temporal Table Joins
 
-The following exercises will teach you when and how to use them.
+All join types are discussed and explained in the following slides
 
-# Regular (Fully-Materializing) Joins
+* [Joining Dynamic Table](https://github.com/ververica/sql-training/blob/master/slides/sql-training-04-joining-dynamic-tables.pdf).
 
-[Regular joins](https://ci.apache.org/projects/flink/flink-docs-release-1.7/dev/table/streaming/joins.html#regular-joins) are joins without a temporal join condition. Due to the lack of a temporal join condition, both input tables of the join need to be fully materialized as query state. This can become a problem if one (or both) of the tables infinitely grows unless you configure a query to [automatically cleanup stale rows](https://ci.apache.org/projects/flink/flink-docs-release-1.7/dev/table/streaming/query_configuration.html#idle-state-retention-time) (rows that have not been joined or updated for a certain time).
-
-Regular joins work fine if both input tables are continuously updated but are bounded in sized.
-
-## Compute Per-Taxi Statistics
-
-Compute for each taxi the total number of shifts (i.e., driver changes) and the number of served passengers.
-
-<details>
-<summary>Click here for hints.</summary>
-
-----
-* Compute the number of shifts and passengers in two separate subqueries and join the results on the `taxiId` attribute.
-----
-</details>
-
-<br>
-The output should look similar to:
-
-```
-   taxiId                  shiftCnt                    psgCnt
-2013009497                         1                        26
-2013009261                         1                         8
-2013003937                         2                        27
-2013008238                         1                        30
-2013006197                         1                        12
-2013001680                         1                        29
-2013005414                         2                        10
-2013004937                         1                        16
-```
-
-<details>
-<summary>Click to see the solution.</summary>
-
-----
-```sql
-SELECT s.taxiId, s.shiftCnt, p.psgCnt
-FROM 
-    (SELECT taxiId, COUNT(*) AS shiftCnt
-     FROM DriverChanges
-     GROUP BY taxiId) s 
-  JOIN
-    (SELECT taxiId, SUM(psgCnt) AS psgCnt
-     FROM Rides
-     WHERE isStart
-     GROUP BY taxiId) p
-  ON s.taxiId = p.taxiId;
-```
-
-The first subquery computes the number of shifts by counting the number of driver changes per taxi. The second subquery sums the number of passengers per taxi. Finally, the outer query joins the result of both subqueries.
-
-Since both subqueries produce updating tables, which are bounded by the number of distinct `taxiId` values, we can join their results with a fully materializing join without running into state size issue.
-
-----
-</details>
+The following exercises will show you how and when to use which type of join.
 
 # Time-Windowed Joins
 
@@ -182,7 +130,7 @@ The resulting `durationMin` column contains the duration between both timestamps
 ----
 </details>
 
-# Temporal Table Join
+# Temporal Table Joins
 
 A [temporal table join](https://ci.apache.org/projects/flink/flink-docs-release-1.7/dev/table/streaming/joins.html#join-with-a-temporal-table) joins a streaming table with a temporal table. A temporal table maintains the history of a table and is able to return the table's rows for a specific point in time. For each record of the streaming table, the join looks up the rows of the version of the temporal table that corresponds to the timestamp of current record and joins them according to additional join predicates. 
 
@@ -242,3 +190,60 @@ The query joins each ride start event of the `Rides` table with the temporal `Dr
 ----
 </details>
 
+# Regular  Joins
+
+[Regular joins](https://ci.apache.org/projects/flink/flink-docs-release-1.7/dev/table/streaming/joins.html#regular-joins) are joins without a temporal join condition. Due to the lack of a temporal join condition, both input tables of the join need to be fully materialized as query state. This can become a problem if one (or both) of the tables infinitely grows unless you configure a query to [automatically cleanup stale rows](https://ci.apache.org/projects/flink/flink-docs-release-1.7/dev/table/streaming/query_configuration.html#idle-state-retention-time) (rows that have not been joined or updated for a certain time).
+
+Regular joins work fine if both input tables are continuously updated but are bounded in sized.
+
+## Compute Per-Taxi Statistics
+
+Compute for each taxi the total number of shifts (i.e., driver changes) and the number of served passengers.
+
+<details>
+<summary>Click here for hints.</summary>
+
+----
+* Compute the number of shifts and passengers in two separate subqueries and join the results on the `taxiId` attribute.
+----
+</details>
+
+<br>
+The output should look similar to:
+
+```
+   taxiId                  shiftCnt                    psgCnt
+2013009497                         1                        26
+2013009261                         1                         8
+2013003937                         2                        27
+2013008238                         1                        30
+2013006197                         1                        12
+2013001680                         1                        29
+2013005414                         2                        10
+2013004937                         1                        16
+```
+
+<details>
+<summary>Click to see the solution.</summary>
+
+----
+```sql
+SELECT s.taxiId, s.shiftCnt, p.psgCnt
+FROM 
+    (SELECT taxiId, COUNT(*) AS shiftCnt
+     FROM DriverChanges
+     GROUP BY taxiId) s 
+  JOIN
+    (SELECT taxiId, SUM(psgCnt) AS psgCnt
+     FROM Rides
+     WHERE isStart
+     GROUP BY taxiId) p
+  ON s.taxiId = p.taxiId;
+```
+
+The first subquery computes the number of shifts by counting the number of driver changes per taxi. The second subquery sums the number of passengers per taxi. Finally, the outer query joins the result of both subqueries.
+
+Since both subqueries produce updating tables, which are bounded by the number of distinct `taxiId` values, we can join their results with a fully materializing join without running into state size issue.
+
+----
+</details>

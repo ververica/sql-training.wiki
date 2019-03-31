@@ -8,7 +8,7 @@ This session shows you when and how to use the different types of joins.
 
 # Slides
 
-* [Joining Dynamic Table](https://github.com/ververica/sql-training/blob/master/slides/sql-training-03-joining-dynamic-tables.pdf).
+* [Joining Dynamic Tables](https://github.com/ververica/sql-training/blob/master/slides/sql-training-03-joining-dynamic-tables.pdf)
 
 # Hands-On Exercises
 

@@ -18,7 +18,7 @@ The following documentation pages might be useful during the training:
 * [Built-In Functions](https://ci.apache.org/projects/flink/flink-docs-release-1.7/dev/table/functions.html) - Documentation of built-in functions.
 * [Flink SQL Client](https://ci.apache.org/projects/flink/flink-docs-release-1.7/dev/table/sqlClient.html) - Documentation for the SQL Client and its configuration.
 
-# Getting to know the SQL Client and Training Environment
+# Introduction to the Training Environment
 
 The SQL CLI client is configured with an environment configuration file that specifies existing (source and sink) tables and user-defined functions. You will not need to add or remove tables or functions. However, you will learn how to create and drop views.
 

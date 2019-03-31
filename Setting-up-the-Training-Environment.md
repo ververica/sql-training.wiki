@@ -12,9 +12,12 @@ All containers are started from images that are publicly available on Docker Hub
 
 # Requirements
 
-* **You need to have [Docker](https://www.docker.com) installed on your machine.**
+* **You only need to have [Docker](https://www.docker.com) installed on your machine.**
 
 Docker is available for Linux, MacOS, and Windows.
+
+**Note:** You need to configure Docker with sufficient resources to avoid that the training environment becomes unresponsive. 
+We have made good experiences with running Docker at 3-4 GB memory and 3-4 CPU cores.
 
 # Getting the Docker Compose Configuration
 
@@ -166,4 +169,4 @@ docker-compose down
 
 If the training environment becomes unresponsive, restart the Docker engine, and to provide more resources to Docker. 
 
-We have made good experiences with running Docker at 4 GB memory and 3-4 CPU cores.
+We have made good experiences with running Docker at 3-4 GB memory and 3-4 CPU cores.

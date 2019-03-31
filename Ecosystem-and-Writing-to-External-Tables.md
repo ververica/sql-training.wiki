@@ -8,7 +8,7 @@ Specifically, you will learn
 
 # Slides
 
-* [SQL and Table API Ecosystem](https://github.com/ververica/sql-training/blob/master/slides/sql-training-05-SQL-ecosystem.pdf).
+* [SQL and Table API Ecosystem](https://github.com/ververica/sql-training/blob/master/slides/sql-training-05-SQL-ecosystem.pdf)
 
 # Hands-On Exercises
 

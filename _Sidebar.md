@@ -8,4 +8,3 @@ Sessions
 3. [Joining Dynamic Tables](Joining-Dynamic-Tables)
 4. Pattern Matching with MATCH RECOGNIZE
 5. [SQL and Table API Ecosystem](SQL-and-Table-API-Ecosystem)
-6. [Writing Query Results to External Tables](Writing-Query-Results-to-External-Tables)

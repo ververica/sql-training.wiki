@@ -1,24 +1,24 @@
-# Slides
-
 Flink SQL supports three common ways to join streaming data:
 
 * Regular (Fully-Materializing) Joins
 * Time-Windowed Joins
 * Temporal Table Joins
 
-All join types are discussed and explained in the following slides
+This session shows you when and how to use the different types of joins.
+
+# Slides
 
 * [Joining Dynamic Table](https://github.com/ververica/sql-training/blob/master/slides/sql-training-04-joining-dynamic-tables.pdf).
 
-The following exercises will show you how and when to use which type of join.
+# Hands-On Exercises
 
-# Time-Windowed Joins
+## Time-Windowed Joins
 
 A [time-windowed join](https://ci.apache.org/projects/flink/flink-docs-release-1.7/dev/table/streaming/joins.html#time-windowed-joins) is a join with a temporal join window predicate. The window predicate defines for two records of both input tables how much their timestamps may be apart from each other to qualify for the join.
 
 Due to the temporal relationship of the input tables, the join operator does not need to maintain any of the input tables completely in state. Instead, only the relevant tail of the stream is kept in state.
 
-## Average Tip per Hour of Day
+### Average Tip per Hour of Day
 
 Compute the average tip per hour of day.
 
@@ -69,7 +69,7 @@ The query joins ride end events of the `Rides` table with payment events of the 
 ----
 </details>
 
-## Compute the Ride Duration
+### Compute the Ride Duration
 
 In this exercise we want to compute the duration of every taxi ride, i.e., the time between its start and end event, in minutes. This means that we need to join start event and end event based on the ride id. 
 
@@ -130,13 +130,13 @@ The resulting `durationMin` column contains the duration between both timestamps
 ----
 </details>
 
-# Temporal Table Joins
+## Temporal Table Joins
 
 A [temporal table join](https://ci.apache.org/projects/flink/flink-docs-release-1.7/dev/table/streaming/joins.html#join-with-a-temporal-table) joins a streaming table with a temporal table. A temporal table maintains the history of a table and is able to return the table's rows for a specific point in time. For each record of the streaming table, the join looks up the rows of the version of the temporal table that corresponds to the timestamp of current record and joins them according to additional join predicates. 
 
 Due to the temporal condition, the join operator only holds the relevant history of the temporal table in state and does not store the streaming table at all.
 
-## Identify Drivers with many Passengers
+### Identify Drivers with many Passengers
 
 Identify all drivers who served in 15 minutes at least 10 passengers.
 
@@ -190,13 +190,13 @@ The query joins each ride start event of the `Rides` table with the temporal `Dr
 ----
 </details>
 
-# Regular  Joins
+## Regular Joins
 
 [Regular joins](https://ci.apache.org/projects/flink/flink-docs-release-1.7/dev/table/streaming/joins.html#regular-joins) are joins without a temporal join condition. Due to the lack of a temporal join condition, both input tables of the join need to be fully materialized as query state. This can become a problem if one (or both) of the tables infinitely grows unless you configure a query to [automatically cleanup stale rows](https://ci.apache.org/projects/flink/flink-docs-release-1.7/dev/table/streaming/query_configuration.html#idle-state-retention-time) (rows that have not been joined or updated for a certain time).
 
 Regular joins work fine if both input tables are continuously updated but are bounded in sized.
 
-## Compute Per-Taxi Statistics
+### Compute Per-Taxi Statistics
 
 Compute for each taxi the total number of shifts (i.e., driver changes) and the number of served passengers.
 

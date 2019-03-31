@@ -11,7 +11,7 @@ Specifically, you will learn about
 
 # Slides
 
-* [Querying Dynamic Tables with SQL](https://github.com/ververica/sql-training/blob/master/slides/sql-training-02-querying-dynamic-tables.pdf).
+* [Querying Dynamic Tables with SQL](https://github.com/ververica/sql-training/blob/master/slides/sql-training-02-querying-dynamic-tables.pdf)
 
 # Hands-On Exercises
 

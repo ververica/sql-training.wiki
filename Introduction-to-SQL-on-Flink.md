@@ -1,6 +1,4 @@
-This session presents an introduction to SQL on Flink. 
-
-Specifically, you will learn about
+In this session you will learn about
 
 * The design goals of SQL on Flink
 * Flink SQL's approach to unified stream/batch processing
@@ -22,7 +20,7 @@ The following documentation pages might be useful during the training:
 
 # Getting to know the SQL Client and Training Environment
 
-The SQL CLI client is configured with an environment configuration file that specifies existing (source and sink) tables and user-defined functions. At the current state, tables or functions can only be registered by adding them to the environment file. For this training, we use a fixed environment file and will not change it. That means, you will not be able to add or remove tables or functions.
+The SQL CLI client is configured with an environment configuration file that specifies existing (source and sink) tables and user-defined functions. You will not need to add or remove tables or functions. However, you will learn how to create and drop views.
 
 In the following, we show how to use the CLI client and present the tables and functions of the training environment.
 
@@ -60,8 +58,6 @@ Source tables *can* be used in the `FROM` clause of a SQL query. They *cannot* b
 All source tables are external tables stored in separate Apache Kafka topics. The Kafka records are encoded in JSON. Each record that is read from a topic is appended to the corresponding source table. 
 
 **Note**: The source tables are not immediately completely available when the training environment is started. Their records are continuously ingested into their Kafka topics. The ingestion starts when the training environment is started (`docker-compose up -d`) and runs at 10x fast-forward speed, i.e., it takes 1 minute to ingest 10 minutes of data (based on the timestamp of the records).
-
-You can check the schema of a 
 
 #### Rides
 
@@ -154,7 +150,7 @@ You can check the state of the sink index by accessing Elasticsearch's REST API:
 
 ## Explore the Training Data
 
-In order to explore the data of the `TaxiRides` table, execute a simple query:
+In order to explore the data of the `Rides` table, execute a simple query:
 
 ```sql
 SELECT * FROM Rides;
@@ -242,7 +238,7 @@ The query filters by the ride id.
 
 ## Cleanse the Rides
 
-The task of this exercise is to cleanse a stream of `TaxiRide` events by removing events that do not start or end in New York City.
+The task of this exercise is to cleanse the table of ride events by removing events that do not start or end in New York City.
 
 The output should look similar to:
 

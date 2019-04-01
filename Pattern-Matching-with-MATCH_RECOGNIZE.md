@@ -16,11 +16,11 @@ This exercises will teach you how to detect a pattern in data streams and to per
 
 ## Rides and Rest
 
-In this exercise, we want to detect how long taxi rides rest before they start a new ride.
+In this exercise, we want to detect how long taxis rest before they start a new ride.
 
 Use the `MATCH_RECOGNIZE` clause to detect a pattern of:
 * a start event,
-* an arbitrary number of intermediate events for the same taxi,
+* an arbitrary number of intermediate events for the same taxi but from different rides,
 * an end event,
 * and the next start event.
 
@@ -34,6 +34,23 @@ Compute the resting times in minutes.
 * Use the built-in `TIMESTAMPDIFF` function to calculate the difference in minutes.
 ----
 </details>
+
+<br>
+The output should look similar to:
+
+```
+                   taxiId                ride_start                  ride_end           next_ride_start           minutes_of_rest
+                2013000002     2013-01-01 00:00:00.0     2013-01-01 00:06:00.0     2013-01-01 00:16:00.0                        10
+                2013000004     2013-01-01 00:00:00.0     2013-01-01 00:08:00.0     2013-01-01 00:13:00.0                         5
+                2013000032     2013-01-01 00:00:00.0     2013-01-01 00:05:00.0     2013-01-01 00:06:00.0                         1
+                2013000128     2013-01-01 00:01:00.0     2013-01-01 00:04:00.0     2013-01-01 00:12:00.0                         8
+                2013000256     2013-01-01 00:02:00.0     2013-01-01 00:10:00.0     2013-01-01 00:10:00.0                         0
+                2013000512     2013-01-01 00:03:25.0     2013-01-01 00:04:51.0     2013-01-01 00:10:00.0                         5
+                2013000512     2013-01-01 00:10:00.0     2013-01-01 00:13:31.0     2013-01-01 00:14:19.0                         0
+                2013001028     2013-01-01 00:05:52.0     2013-01-01 00:13:20.0     2013-01-01 00:14:12.0                         0
+                2013000258     2013-01-01 00:02:00.0     2013-01-01 00:08:00.0     2013-01-01 00:11:00.0                         3
+                2013002070     2013-01-01 00:08:57.0     2013-01-01 00:12:26.0     2013-01-01 00:13:46.0                         1
+```
 
 <details>
 <summary>Click to see the solution.</summary>

@@ -14,6 +14,70 @@ Specifically, you will learn about
 
 This exercises will teach you how to detect a pattern in data streams and to perform a computation on the matching set of rows.
 
+### Compute the Ride Duration
+
+In this exercise we want to compute the duration of every taxi ride, i.e., the time between its start and end event, in minutes. This means that we need to look for the pattern of a start event and end event based on the ride id. 
+
+**Note:** This is exactly the same exercise as in the [join exercises](../wiki/Joining-Dynamic-Tables#compute-the-ride-duration), but this time we want to solve it with `MATCH_RECOGNIZE`.
+
+<details>
+<summary>Click here for hints.</summary>
+
+----
+* We are looking for a pattern per `rideId`.
+* The pattern consists of two types of events a start event followed by an end event.
+* Use the provided `timeDiff` function to return the difference of two timestamps in milliseconds.
+
+----
+</details>
+
+<br>
+The output should look similar to:
+
+```
+rideId        durationMin
+ 52693                 13
+ 46868                 24
+ 53226                 12
+ 53629                 11
+ 55651                  7
+ 43220                 31
+ 53082                 12
+ 54716                  9
+ 55125                  9
+ 57211                  4
+ 44795                 28
+ 53563                 12
+```
+
+<details>
+<summary>Click to see the solution.</summary>
+
+----
+```sql
+SELECT rideId, timeDiff(startT, endT) / 60000 AS durationMin
+FROM Rides
+MATCH_RECOGNIZE (
+  PARTITION BY rideId
+  ORDER BY rideTime
+  MEASURES 
+    S.rideTime AS startT, 
+    E.rideTime AS endT
+  AFTER MATCH SKIP PAST LAST ROW
+  PATTERN (S E)
+  DEFINE
+    S AS S.isStart,
+    E AS NOT E.isStart
+);
+```
+
+This query matches start and end events of the same ride, i.e., that have the same ride id. 
+By partitioning the table on `rideId`, only rides with the same id are processed together.
+Events are then distinguished into a start event `S` and an end event `E` and the pattern to match is defined as `(S E)`, i.e., exactly one `S` followed by exactly one `E`. Finally, we emit for each match, the `rideId` and the timestamps of the start and end events, and compute the ride duration in the `SELECT` clause using the `timeDiff` function.
+
+----
+</details>
+
 ## Rides and Rest
 
 In this exercise, we want to detect how long taxis rest before they start a new ride.

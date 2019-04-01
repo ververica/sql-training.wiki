@@ -20,7 +20,7 @@ In this exercise, we want to detect how long taxis rest before they start a new 
 
 Use the `MATCH_RECOGNIZE` clause to detect a pattern of:
 * a start event,
-* an arbitrary number of intermediate events for the same taxi but from different rides,
+* an arbitrary number of potential intermediate events for the same taxi but from different rides,
 * an end event,
 * and the next start event.
 

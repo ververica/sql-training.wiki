@@ -79,7 +79,7 @@ We are only interested in rides that start and end in New York City and take les
 <summary>Click here for hints.</summary>
 
 ----
-* Filter the `TaxiRides` table to separate start and end events.
+* Filter the `Rides` table to separate start and end events.
 * Use a time-windowed join to associate the start and end events of a ride. Only join an end event if it arrives within 2 hours after a start event has arrived.
 * Use the provided `timeDiff` function to return the difference of two timestamps in milliseconds.
 

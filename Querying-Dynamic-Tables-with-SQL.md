@@ -138,7 +138,7 @@ We are only interested in events that start or end in New York City. To limit th
 
 ----
 * The query is similar to the query of the _Windowed Ride Count_ exercise but differs in the GROUP BY clause, because it updates previous counts every day.
-* Use the built-in `CEIL` function to round timestamps to the next full hour.
+* Use the built-in `HOUR` function to extract the hour of a timestamp.
 * Use the provided `toAreaId` to convert coordinates to an area id.
 
 ----
@@ -148,18 +148,15 @@ We are only interested in events that start or end in New York City. To limit th
 The output should look similar to:
 
 ```
-area       isStart      t                               cnt
-56295          true     2013-01-01 04:00:00.0            83
-48559          true     2013-01-01 04:00:00.0           139
-49792          true     2013-01-01 04:00:00.0            64
-46048          true     2013-01-01 04:00:00.0            64
-49552         false     2013-01-01 04:00:00.0            75
-49792         false     2013-01-01 04:00:00.0           170
-49789         false     2013-01-01 04:00:00.0            66
-56294          true     2013-01-01 04:00:00.0            75
-51300          true     2013-01-01 04:00:00.0            64
-50041          true     2013-01-01 04:00:00.0            65
-46290          true     2013-01-01 04:00:00.0            66
+area       isStart     hourOfDay        cnt
+49551      false       0                85
+49789       true       0                64
+48806       true       0                75
+50044      false       0                62
+52543       true       0                67
+49792      false       1                77
+48559       true       1               114
+48808       true       1               100
 ```
 
 <details>
@@ -170,18 +167,17 @@ area       isStart      t                               cnt
 SELECT
   toAreaId(lon, lat) AS area,
   isStart,
-  CEIL(rideTime TO HOUR) AS t,
+  HOUR(rideTime) AS hourOfDay,
   COUNT(*) AS cnt
 FROM Rides
 WHERE isInNYC(lon, lat)
 GROUP BY
   toAreaId(lon, lat),
   isStart,
-  CEIL(rideTime TO HOUR)
-HAVING COUNT(*) > 60;
+  HOUR(rideTime);
 ```
 
-The query is a typical `SELECT FROM GROUP BY` query. After filtering by rides in New York City, the result is grouped by area id, `isStart` flag, and hour of the day (computed by the `CEIL(timestamp TO HOUR)` function). By using the `HAVING` clause, we only return counts that are greater than 60.
+The query is a typical `SELECT FROM GROUP BY` query. After filtering by rides in New York City, the result is grouped by area id, `isStart` flag, and hour of the day (computed by the `HOUR(timestamp)` function). By using the `HAVING` clause, we only return counts that are greater than 60.
 
 ----
 </details>

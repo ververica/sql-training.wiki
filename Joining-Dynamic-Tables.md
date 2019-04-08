@@ -28,7 +28,7 @@ Compute the average tip per hour of day.
 ----
 * The tip paid for a ride is contained in the `Fares` table.
 * The payment event is expected to happen at most 5 minutes before the trip ends. Hence, the `payTime` timestamp of a `Fares` record is at most 5 minutes earlier and not later than the `rideTime` of the corresponding ride's end event.
-* Use the built-in `CEIL` function to round timestamps to the next full hour. 
+* Use the built-in `HOUR` function to extract the hour of a timestamp. 
 ----
 </details>
 
@@ -51,7 +51,7 @@ The output should look similar to:
 ----
 ```sql
 SELECT
-  CEIL(r.rideTime TO HOUR) AS hourOfDay,
+  HOUR(r.rideTime) AS hourOfDay,
   AVG(f.tip) AS avgTip
 FROM
   Rides r,
@@ -61,10 +61,10 @@ WHERE
   NOT r.isStart AND
   f.payTime BETWEEN r.rideTime - INTERVAL '5' MINUTE AND r.rideTime
 GROUP BY
-  CEIL(r.rideTime TO HOUR);
+  HOUR(r.rideTime);
 ```
 
-The query joins ride end events of the `Rides` table with payment events of the `Fares` table on the `rideId` key and their timestamps. The window join condition joins a payment and a ride event if the `payTime` attribute is at most 5 minutes earlier than the `rideTime` attribute. After both tables are joined, the query groups by the hour of day (computed using the `CEIL` function) and computes the average tip.
+The query joins ride end events of the `Rides` table with payment events of the `Fares` table on the `rideId` key and their timestamps. The window join condition joins a payment and a ride event if the `payTime` attribute is at most 5 minutes earlier than the `rideTime` attribute. After both tables are joined, the query groups by the hour of day (computed with the `HOUR` function) and computes the average tip.
 
 ----
 </details>

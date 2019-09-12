@@ -25,15 +25,15 @@ The schema of the query result must exactly match with the schema of the result 
 ```
 Flink SQL> DESCRIBE Sink_TenMinPsgCnts;
 root
- |-- cntStart: Timestamp
- |-- cntEnd: Timestamp
- |-- cnt: Long
+ |-- cntStart: TIMESTAMP(3)
+ |-- cntEnd: TIMESTAMP(3)
+ |-- cnt: BIGINT
 ```
 
 You can run the following command (from the folder containing the `docker-compose.yml` file) to print what a query writes to the Kafka sink topic.
 
 ```bash
-docker-compose exec sql-client /opt/kafka-client/bin/kafka-console-consumer.sh --bootstrap-server kafka:9092 --topic TenMinPsgCnts --from-beginning
+docker-compose exec kafka kafka-console-consumer.sh --bootstrap-server kafka:9092 --topic TenMinPsgCnts --from-beginning
 ```
 
 The result is encoded as JSON and should look as follows.
@@ -80,8 +80,8 @@ The schema of the query result must exactly match with the schema of the result 
 ```
 Flink SQL> DESCRIBE Sink_AreaCnts;
 root
- |-- areaId: Integer
- |-- cnt: Long
+ |-- areaId: INT
+ |-- cnt: BIGINT
 ```
 
 Elasticsearch offers a REST API that can be accessed at [http://localhost:9200](http://localhost:9200). You can check the status of the `area-cnts` index that backs the `Sink_AreaCnts` with the following REST calls:
@@ -92,7 +92,6 @@ Elasticsearch offers a REST API that can be accessed at [http://localhost:9200](
 * Show details of `area-cnts` index: [http://localhost:9200/area-cnts](http://localhost:9200/area-cnts)
 * Show statistics of `area-cnts` index: [http://localhost:9200/area-cnts/_stats](http://localhost:9200/area-cnts/_stats)
 * Return content of the `area-cnts` index: [http://localhost:9200/area-cnts/_search](http://localhost:9200/area-cnts/_search)
-* Show count for the Madison Square Garden area (AreaId `49791`): [http://localhost:9200/area-cnts/_search?q=areaId:49791](http://localhost:9200/area-cnts/_search?q=areaId:49791)
 
 While a query is running, you should see that the document counters (`_all.primaries.docs.count` and `_all.primaries.docs.deleted`, see below) are growing when refreshing the stats of the `area-cnts` index ([http://localhost:9200/area-cnts/_stats](http://localhost:9200/area-cnts/_stats)).
 

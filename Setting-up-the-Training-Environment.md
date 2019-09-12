@@ -134,7 +134,7 @@ SELECT * FROM Rides;
 The CLI client will enter the result visualization mode and display the results.
 
 ```bash
-rideId                    taxiId                   isStart                       lon                       lat                   rowTime                    psgCnt
+rideId                    taxiId                   isStart                       lon                       lat                   rideTime                   psgCnt
   2706                2013002631                      true                -73.961716                   40.8058     2013-01-01 00:10:00.0                         1
   2707                2013002632                      true                -73.987404                  40.77599     2013-01-01 00:10:00.0                         1
   2708                2013002633                      true                 -73.98752                 40.719883     2013-01-01 00:10:00.0                         1

@@ -30,11 +30,11 @@ You can list all available tables using the `SHOW TABLES` command. It lists tabl
 
 ```bash
 Flink SQL> SHOW TABLES;
-DriverChanges
-Fares
 Rides
-Sink_AreaCnts
+Fares
+DriverChanges
 Sink_TenMinPsgCnts
+Sink_AreaCnts
 ```
 
 You can check the schema of a table using the `DESCRIBE` command as shown in the following:
@@ -42,13 +42,13 @@ You can check the schema of a table using the `DESCRIBE` command as shown in the
 ```bash
 Flink SQL> DESCRIBE Rides;
 root
- |-- rideId: Long
- |-- taxiId: Long
- |-- isStart: Boolean
- |-- lon: Float
- |-- lat: Float
- |-- rideTime: TimeIndicatorTypeInfo(rowtime)
- |-- psgCnt: Integer
+ |-- rideId: BIGINT
+ |-- taxiId: BIGINT
+ |-- isStart: BOOLEAN
+ |-- lon: FLOAT
+ |-- lat: FLOAT
+ |-- rideTime: TIMESTAMP(3) *ROWTIME*
+ |-- psgCnt: INT
 ```
 
 ### Source Tables
@@ -115,15 +115,15 @@ It consists of a start time, end time, and count:
 ```bash
 Flink SQL> DESCRIBE Sink_TenMinPsgCnts;
 root
- |-- cntStart: Timestamp
- |-- cntEnd: Timestamp
- |-- cnt: Long
+ |-- cntStart: TIMESTAMP(3)
+ |-- cntEnd: TIMESTAMP(3)
+ |-- cnt: BIGINT
 ```
 
 You can monitor the Kafka topic of the `TenMinsPsgCnts` table by running the following command in the folder that contains the `docker-compose.yml` file:
 
 ```
-docker-compose exec sql-client /opt/kafka-client/bin/kafka-console-consumer.sh --bootstrap-server kafka:9092 --topic TenMinPsgCnts --from-beginning
+docker-compose exec kafka kafka-console-consumer.sh --bootstrap-server kafka:9092 --topic TenMinPsgCnts --from-beginning
 ```
 
 #### Sink_AreaCnts
@@ -135,8 +135,8 @@ It consists of an area identifier and count:
 ```bash
 Flink SQL> DESCRIBE Sink_AreaCnts;
 root
- |-- areaId: Integer
- |-- cnt: Long
+ |-- areaId: INT
+ |-- cnt: BIGINT
 ```
 
 You can check the state of the sink index by accessing Elasticsearch's REST API:

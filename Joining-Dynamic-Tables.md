@@ -14,7 +14,7 @@ This session shows you when and how to use the different types of joins.
 
 ## Time-Windowed Joins
 
-A [time-windowed join](https://ci.apache.org/projects/flink/flink-docs-release-1.7/dev/table/streaming/joins.html#time-windowed-joins) is a join with a temporal join window predicate. The window predicate defines for two records of both input tables how much their timestamps may be apart from each other to qualify for the join.
+A [time-windowed join](https://ci.apache.org/projects/flink/flink-docs-release-1.9/dev/table/streaming/joins.html#time-windowed-joins) is a join with a temporal join window predicate. The window predicate defines for two records of both input tables how much their timestamps may be apart from each other to qualify for the join.
 
 Due to the temporal relationship of the input tables, the join operator does not need to maintain any of the input tables completely in state. Instead, only the relevant tail of the stream is kept in state.
 
@@ -132,7 +132,7 @@ The resulting `durationMin` column contains the duration between both timestamps
 
 ## Temporal Table Joins
 
-A [temporal table join](https://ci.apache.org/projects/flink/flink-docs-release-1.7/dev/table/streaming/joins.html#join-with-a-temporal-table) joins a streaming table with a temporal table. A temporal table maintains the history of a table and is able to return the table's rows for a specific point in time. For each record of the streaming table, the join looks up the rows of the version of the temporal table that corresponds to the timestamp of current record and joins them according to additional join predicates. 
+A [temporal table join](https://ci.apache.org/projects/flink/flink-docs-release-1.9/dev/table/streaming/joins.html#join-with-a-temporal-table) joins a streaming table with a temporal table. A temporal table maintains the history of a table and is able to return the table's rows for a specific point in time. For each record of the streaming table, the join looks up the rows of the version of the temporal table that corresponds to the timestamp of current record and joins them according to additional join predicates. 
 
 Due to the temporal condition, the join operator only holds the relevant history of the temporal table in state and does not store the streaming table at all.
 
@@ -192,7 +192,7 @@ The query joins each ride start event of the `Rides` table with the temporal `Dr
 
 ## Regular Joins
 
-[Regular joins](https://ci.apache.org/projects/flink/flink-docs-release-1.7/dev/table/streaming/joins.html#regular-joins) are joins without a temporal join condition. Due to the lack of a temporal join condition, both input tables of the join need to be fully materialized as query state. This can become a problem if one (or both) of the tables infinitely grows unless you configure a query to [automatically cleanup stale rows](https://ci.apache.org/projects/flink/flink-docs-release-1.7/dev/table/streaming/query_configuration.html#idle-state-retention-time) (rows that have not been joined or updated for a certain time).
+[Regular joins](https://ci.apache.org/projects/flink/flink-docs-release-1.9/dev/table/streaming/joins.html#regular-joins) are joins without a temporal join condition. Due to the lack of a temporal join condition, both input tables of the join need to be fully materialized as query state. This can become a problem if one (or both) of the tables infinitely grows unless you configure a query to [automatically cleanup stale rows](https://ci.apache.org/projects/flink/flink-docs-release-1.9/dev/table/streaming/query_configuration.html#idle-state-retention-time) (rows that have not been joined or updated for a certain time).
 
 Regular joins work fine if both input tables are continuously updated but are bounded in sized.
 

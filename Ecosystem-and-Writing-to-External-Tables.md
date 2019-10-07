@@ -12,6 +12,10 @@ Specifically, you will learn
 
 # Hands-On Exercises
 
+----
+### Please give us feedback: [Training Survey](https://docs.google.com/forms/d/e/1FAIpQLSeP6JiaUQ3jUl8PhiTpQAGx4UqyVr-vnvOyHUS2kdDj7EkAAw/viewform)
+----
+
 Flink SQL and the SQL CLI client support the `INSERT INTO` clause to write the result of a `SELECT` query into a table. The table must have been previously registered as a _sink table_. The training environment provides two sink tables, `Sink_TenMinPsgCnts` and `Sink_AreaCnts`, which are described in more details [here](../wiki/Introduction-to-SQL-on-Flink#sink-tables).
 
 ## Writing an Append-only Table to Kafka

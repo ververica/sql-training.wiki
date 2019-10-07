@@ -224,7 +224,7 @@ area             avgPsgLeaving
 ```sql
 SELECT
   area,
-  AVG(psgSum) AS avgPsgLeaving
+  SUM(psgSum)/24.0 AS avgPsgLeaving
 FROM
   (SELECT 
      toAreaId(lon, lat) AS area,

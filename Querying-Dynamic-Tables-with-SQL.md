@@ -174,7 +174,8 @@ WHERE isInNYC(lon, lat)
 GROUP BY
   toAreaId(lon, lat),
   isStart,
-  HOUR(rideTime);
+  HOUR(rideTime)
+HAVING COUNT(*) > 60;
 ```
 
 The query is a typical `SELECT FROM GROUP BY` query. After filtering by rides in New York City, the result is grouped by area id, `isStart` flag, and hour of the day (computed by the `HOUR(timestamp)` function). By using the `HAVING` clause, we only return counts that are greater than 60.

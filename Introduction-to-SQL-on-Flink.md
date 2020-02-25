@@ -142,9 +142,9 @@ root
 You can check the state of the sink index by accessing Elasticsearch's REST API:
 
 * Show available indicies: [ttp://localhost:9200/_cat/indices?v](http://localhost:9200/_cat/indices?v) 
-* Show details of the `area-cnts` index: [http://localhost:9200/area-cnt](http://localhost:9200/area-cnt)
-* Show stats of the `area-cnts` index: [http://localhost:9200/area-cnt/_stats](http://localhost:9200/area-cnt/_stats)
-* Peeking into the `area-cnts` index: [http://localhost:9200/area-cnt/_search](http://localhost:9200/area-cnt/_search)
+* Show details of the `area-cnts` index: [http://localhost:9200/area-cnts](http://localhost:9200/area-cnts)
+* Show stats of the `area-cnts` index: [http://localhost:9200/area-cnts/_stats](http://localhost:9200/area-cnts/_stats)
+* Peeking into the `area-cnts` index: [http://localhost:9200/area-cnts/_search](http://localhost:9200/area-cnts/_search)
 
 **Note**: The `area-cnts` index is automatically created when the first query writes to it.
 

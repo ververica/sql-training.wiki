@@ -20,7 +20,7 @@ Due to the temporal relationship of the input tables, the join operator does not
 
 ### Average Tip per Hour of Day
 
-Compute the average tip per hour of day.
+Compute the average tip per hour of day and number of passengers.
 
 <details>
 <summary>Click here for hints.</summary>
@@ -53,6 +53,7 @@ hourOfDay             avgTip
 ```sql
 SELECT
   HOUR(r.rideTime) AS hourOfDay,
+  r.psgCnt,
   AVG(f.tip) AS avgTip
 FROM
   Rides r,
@@ -62,7 +63,7 @@ WHERE
   NOT r.isStart AND
   f.payTime BETWEEN r.rideTime - INTERVAL '5' MINUTE AND r.rideTime
 GROUP BY
-  HOUR(r.rideTime);
+  HOUR(r.rideTime), r.psgCnt;
 ```
 
 The query joins ride end events of the `Rides` table with payment events of the `Fares` table on the `rideId` key and their timestamps. The window join condition joins a payment and a ride event if the `payTime` attribute is at most 5 minutes earlier than the `rideTime` attribute. After both tables are joined, the query groups by the hour of day (computed with the `HOUR` function) and computes the average tip.

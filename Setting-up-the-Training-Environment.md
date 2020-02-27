@@ -6,7 +6,7 @@ The training environment is set up using Docker Compose. The Docker Compose setu
 * a Flink master and a Flink worker container to execute queries,
 * an Apache Kafka container to produce input streams and consume result streams,
 * an Apache Zookeeper container (required by Kafka), and
-* an ElasticSearch container to maintain an external materialized table.
+* a MySQL container to maintain an external materialized table.
 
 All containers are started from images that are publicly available on Docker Hub.
 
@@ -28,8 +28,6 @@ Get the configuration file for the training environment by cloning our Git repos
 ```
 git clone https://github.com/ververica/sql-training
 ```
-
-or downloading the [configuration file](https://raw.githubusercontent.com/ververica/sql-training/master/docker-compose.yml) directly.
 
 # Starting the Training Environment
 

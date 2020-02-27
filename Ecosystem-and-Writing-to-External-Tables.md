@@ -12,25 +12,50 @@ Specifically, you will learn
 
 # Hands-On Exercises
 
-Flink SQL and the SQL CLI client support the `INSERT INTO` clause to write the result of a `SELECT` query into a table. The table must have been previously registered as a _sink table_. The training environment provides two sink tables, `Sink_TenMinPsgCnts` and `Sink_AreaCnts`, which are described in more details [here](../wiki/Introduction-to-SQL-on-Flink#sink-tables).
+Flink SQL and the SQL CLI client support the `INSERT INTO` clause to write the result of a `SELECT` query into a table. The table must have been previously registered as a _sink table_. The training environment does not provide pre-defined sink tables, so we have to define them ourselves. 
+
+You can define a tables with a `CREATE TABLE` DDL statement. Since Flink doesn't store data itself but uses external storage systems, a table definition requires additional information about the external system and possibly about the format in which the data should be stored.
+
+In the following exercises we provide the DDL statements to define the tables and describe their properties.
 
 ## Writing an Append-only Table to Kafka
 
-Specify a query that computes the number of rides that started within the last 10 minutes and write the result of the query to the `Sink_TenMinPsgCnts` table.
+Specify a query that computes the number of rides that started within the last 10 minutes and write the result of the query to table that is backed by a Kafka topic.
 
-The `Sink_TenMinPsgCnts` table is an append-only table stored in an Apache Kafka topic. Being an append-only table, `Sink_TenMinPsgCnts` only accepts append-only results, i.e., streams that do not update previously emitted results.
+As a first step, we have to define the table to which we will write the data. The table should be backed by a Kafka topic and the records should be encoded as text-JSON (like our input topics).
 
-The schema of the query result must exactly match with the schema of the result table. The schema of the `Sink_TenMinPsgCnts` table is shown below.
+We define the table with the following DDL statement.
 
+```sql
+CREATE TABLE TenMinPsgCnts (
+  cntStart TIMESTAMP(3),
+  cntEnd TIMESTAMP(3),
+  cnt BIGINT
+) WITH (
+  'connector.type' = 'kafka',
+  'connector.version' = 'universal',
+  'connector.topic' = 'TenMinPsgCnts',
+  'connector.startup-mode' = 'earliest-offset',
+  'connector.properties.zookeeper.connect' = 'zookeeper:2181',
+  'connector.properties.bootstrap.servers' = 'kafka:9092',
+  'connector.properties.group.id' = 'flinksql',
+  'format.type' = 'json'
+);
 ```
-Flink SQL> DESCRIBE Sink_TenMinPsgCnts;
+
+As you see, the table definition includes all details that Flink needs to talk to Kafka such as hostname, port, and topic name. Being an append-only table, `TenMinPsgCnts` only accepts append-only results, i.e., streams that do not update previously emitted results.
+
+Now you have to write the SQL query that writes the requested result into the `TenMinPsgCnts` table. Note that the schema of the query result must exactly match with the schema of the result table which consists of three columns: a start timestamp, an end timestamp, and a count:
+
+```bash
+Flink SQL> DESCRIBE TenMinPsgCnts;
 root
  |-- cntStart: TIMESTAMP(3)
  |-- cntEnd: TIMESTAMP(3)
  |-- cnt: BIGINT
 ```
 
-You can run the following command (from the folder containing the `docker-compose.yml` file) to print what a query writes to the Kafka sink topic.
+You can monitor the Kafka topic of the `TenMinsPsgCnts` table by running the following command in the folder that contains the `docker-compose.yml` file:
 
 ```bash
 docker-compose exec kafka kafka-console-consumer.sh --bootstrap-server kafka:9092 --topic TenMinPsgCnts --from-beginning
@@ -57,7 +82,7 @@ The result is encoded as JSON and should look as follows.
 
 ----
 ```sql
-INSERT INTO Sink_TenMinPsgCnts 
+INSERT INTO TenMinPsgCnts 
 SELECT 
   TUMBLE_START(rideTime, INTERVAL '10' MINUTE) AS cntStart, 
   TUMBLE_END(rideTime, INTERVAL '10' MINUTE) AS cntEnd,
@@ -69,50 +94,69 @@ GROUP BY TUMBLE(rideTime, INTERVAL '10' MINUTE);
 ----
 </details>
 
-## Writing a Continuously Updating Table to Elasticsearch
+## Maintaining a Continuously Updated Materialized View in MySQL
 
-Specify a query that computes the number of departing rides per area and write the results to the `Sink_AreaCnts` table.
+Specify a query that maintains a materialized view consisting of the number of departing rides per area in a MySQL table `AreaCnts`.
 
-The `Sink_AreaCnts` table is an upsert table stored in an Elasticsearch index. Being an upsert table, `Sink_AreaCnts` only accepts append-only results or results which can be updated based on a key.
+First we define the sink table `AreaCnts` which is backed by a table with the same name in MySQL with the following DDL statement.
 
-The schema of the query result must exactly match with the schema of the result table. The schema of the `Sink_AreaCnts` table is shown below.
-
+```sql
+CREATE TABLE AreaCnts (
+  areaId INT,
+  cnt BIGINT
+) WITH (
+  'connector.type' = 'jdbc',
+  'connector.url' = 'jdbc:mysql://mysql:3306/flinksql',
+  'connector.table' = 'AreaCnts',
+  'connector.username' = 'flink',
+  'connector.password' = 'secret',
+  'connector.write.flush.interval' = '1s',
+  'connector.write.flush.max-rows' = '1000',
+  'connector.write.max-retries' = '3'
+);
 ```
-Flink SQL> DESCRIBE Sink_AreaCnts;
+
+`AreaCnts` is an upsert table stored in a MySQL table, which means that it only accepts insert-only results or results which can be updated based on a key.
+
+Now you have to specify a query that computes the number of departing rides per area and write the result to `AreaCnts`.
+
+Again, the schema of the query result and the schema of the sink table (`AreaCnts`) must exactly match. `AreaCnts` consists of an area identifier and count:
+
+```bash
+Flink SQL> DESCRIBE AreaCnts;
 root
  |-- areaId: INT
  |-- cnt: BIGINT
 ```
 
-Elasticsearch offers a REST API that can be accessed at [http://localhost:9200](http://localhost:9200). You can check the status of the `area-cnts` index that backs the `Sink_AreaCnts` with the following REST calls:
+To check, whether your query is producing a correct result, you can start the MySQL CLI client by running the following command in the folder that contains the `docker-compose.yml` file:
 
-**Note:** Elasticsearch automatically creates the `area-cnts` index when the first query writes to the `Sink_AreaCnts` table, i.e., the index stats are not available before the first query is executed.
-
-* List all indicies: [http://localhost:9200/_cat/indices?v](http://localhost:9200/_cat/indices?v)
-* Show details of `area-cnts` index: [http://localhost:9200/area-cnts](http://localhost:9200/area-cnts)
-* Show statistics of `area-cnts` index: [http://localhost:9200/area-cnts/_stats](http://localhost:9200/area-cnts/_stats)
-* Return content of the `area-cnts` index: [http://localhost:9200/area-cnts/_search](http://localhost:9200/area-cnts/_search)
-
-While a query is running, you should see that the document counters (`_all.primaries.docs.count` and `_all.primaries.docs.deleted`, see below) are growing when refreshing the stats of the `area-cnts` index ([http://localhost:9200/area-cnts/_stats](http://localhost:9200/area-cnts/_stats)).
-
+```bash
+docker-compose exec mysql mysql -D flinksql -u flink --password=secret
 ```
-{
-  "_shards": {
-    "total": 10,
-    "successful": 5,
-    "failed": 0
-  },
-  "_all": {
-    "primaries": {
-      "docs": {
-        "count": 15233,
-        "deleted": 78447
-      },
-      "store": {
-        "size_in_bytes": 3576466
-      },
-      ...
+
+Once you started the MySQL CLI client, you can query the MySQL table with regular SQL, such as for example:
+
+```sql
+mysql> SELECT * FROM AreaCnts ORDER BY cnt DESC LIMIT 10;
++---------+-----+
+| areaId  | cnt |
++---------+-----+
+| 8252892 |  90 |
+|   51781 |  44 |
+|   45548 |  32 |
+|   46298 |  28 |
+|   50801 |  22 |
+|   52542 |  20 |
+|   51047 |  20 |
+|   51532 |  19 |
+|   49551 |  18 |
+|   54285 |  18 |
++---------+-----+
+10 rows in set (0.01 sec)
 ```
+
+By repeatedly running the same query, you can observe how Flink maintains the query result as a materialize view in the MySQL table.
 
 **Note:** An `INSERT INTO` query cannot be stopped from the CLI client yet. Please use the Flink web UI (at [http://localhost:8081](http://localhost:8081)) to inspect the query and cancel it.
 
@@ -121,11 +165,12 @@ While a query is running, you should see that the document counters (`_all.prima
 
 ----
 ```sql
-INSERT INTO Sink_AreaCnts
+INSERT INTO AreaCnts
 SELECT
   toAreaId(lon, lat) AS areaId,
   COUNT(*) AS cnt
 FROM Rides
+WHERE isStart
 GROUP BY toAreaId(lon, lat);
 ```
 

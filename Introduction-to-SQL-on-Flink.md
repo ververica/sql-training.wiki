@@ -20,11 +20,11 @@ The following documentation pages might be useful during the training:
 
 # Introduction to the Training Environment
 
-The SQL CLI client is configured with an environment configuration file that specifies existing (source and sink) tables and user-defined functions. You will not need to add or remove tables or functions. However, you will learn how to create and drop views.
+The SQL CLI client is configured with an environment configuration file that defines tables and user-defined functions. Although the most tables are already defined, you will also learn how to create (and drop) tables, views, and functions.
 
 In the following, we show how to use the CLI client and present the tables and functions of the training environment.
 
-## Provided Tables
+## Pre-Defined Tables
 
 You can list all available tables using the `SHOW TABLES` command. It lists table sources and sinks as well as views.
 
@@ -33,8 +33,6 @@ Flink SQL> SHOW TABLES;
 DriverChanges
 Fares
 Rides
-Sink_AreaCnts
-Sink_TenMinPsgCnts
 ```
 
 You can check the schema of a table using the `DESCRIBE` command as shown in the following:
@@ -51,15 +49,13 @@ root
  |-- psgCnt: INT
 ```
 
-### Source Tables
-
-Source tables *can* be used in the `FROM` clause of a SQL query. They *cannot* be used as the target of an `INSERT INTO` clause in a SQL query.
+All pre-defined tables are source tables that *can* be used in the `FROM` clause of a SQL query. However, they *cannot* be used as the target of an `INSERT INTO` clause in a SQL query.
 
 All source tables are external tables stored in separate Apache Kafka topics. The Kafka records are encoded in JSON. Each record that is read from a topic is appended to the corresponding source table. 
 
 **Note**: The source tables are not immediately completely available when the training environment is started. Their records are continuously ingested into their Kafka topics. The ingestion starts when the training environment is started (`docker-compose up -d`) and runs at 10x fast-forward speed, i.e., it takes 1 minute to ingest 10 minutes of data (based on the timestamp of the records).
 
-#### Rides
+### Rides
 
 We will use the `Rides` source table for all of the exercises. It contains information about taxi rides that took place in New York City in the beginning of 2013. Each ride is represented by two event records, a *start ride event* and an *end ride event*.
 
@@ -75,7 +71,7 @@ rideTime: TIMESTAMP  // the time of the pick-up or drop-off event
 psgCnt: INT          // the number of passengers on the ride
 ```
 
-#### Fares
+### Fares
 
 The `Fares` source table contains information about about the fares paid for the taxi rides. The table contains one record for each taxi ride. 
 
@@ -90,7 +86,7 @@ toll: FLOAT         // the amount of paid toll
 fare: FLOAT         // the amount of paid fare
 ```
 
-#### DriverChanges
+### DriverChanges
 
 The `DriverChanges` table contains one record for event when a taxi is driven by another driver than before, i.e., when the driver of a taxi changes. This might happen when a driver starts a new shift.
 
@@ -101,52 +97,6 @@ taxiId: BIGINT             // the unique id of the taxi
 driverId: BIGINT           // the unique id of the driver who starts using the taxi
 usageStartTime: TIMESTAMP  // the time when the driver starts using the taxi
 ```
-
-### Sink Tables
-
-Sink tables *can* be used as the target of an `INSERT INTO` clause in a SQL query. They *cannot* be used in the `FROM` clause of a SQL query. 
-
-#### Sink_TenMinPsgCnts
-
-The `Sink_TenMinPsgCnts` table represents an external _append sink_ that writes to the Apache Kafka topic `TenMinPsgCnts`.
-
-It consists of a start time, end time, and count:
-
-```bash
-Flink SQL> DESCRIBE Sink_TenMinPsgCnts;
-root
- |-- cntStart: TIMESTAMP(3)
- |-- cntEnd: TIMESTAMP(3)
- |-- cnt: BIGINT
-```
-
-You can monitor the Kafka topic of the `TenMinsPsgCnts` table by running the following command in the folder that contains the `docker-compose.yml` file:
-
-```
-docker-compose exec kafka kafka-console-consumer.sh --bootstrap-server kafka:9092 --topic TenMinPsgCnts --from-beginning
-```
-
-#### Sink_AreaCnts
-
-The `Sink_AreaCnts` table represents an external _upsert sink_ that writes to the Elasticsearch index `area-cnts`.
-
-It consists of an area identifier and count:
-
-```bash
-Flink SQL> DESCRIBE Sink_AreaCnts;
-root
- |-- areaId: INT
- |-- cnt: BIGINT
-```
-
-You can check the state of the sink index by accessing Elasticsearch's REST API:
-
-* Show available indicies: [ttp://localhost:9200/_cat/indices?v](http://localhost:9200/_cat/indices?v) 
-* Show details of the `area-cnts` index: [http://localhost:9200/area-cnts](http://localhost:9200/area-cnts)
-* Show stats of the `area-cnts` index: [http://localhost:9200/area-cnts/_stats](http://localhost:9200/area-cnts/_stats)
-* Peeking into the `area-cnts` index: [http://localhost:9200/area-cnts/_search](http://localhost:9200/area-cnts/_search)
-
-**Note**: The `area-cnts` index is automatically created when the first query writes to it.
 
 ## Explore the Training Data
 
@@ -170,7 +120,7 @@ rideId        taxiId   isStart           lon           lat                  ride
 
 You can leave the result visualization mode by pressing `q`. The mode provides more functionality, such as skipping through pages or in/decreasing the update rate, as shown at the bottom.
 
-## Provided User-Defined Functions
+## Pre-Defined User-Defined Functions
 
 The training environment provides a set of user-defined functions for the training data. 
 
@@ -193,7 +143,7 @@ between
 ...
 ```
 
-We provide five user-defined functions for the training `timeDiff`, `toCoords`, `isInNYC`, `toAreaId`, and `Drivers`. They are defined as follows:
+We provide five user-defined functions for the training `timeDiff`, `isInNYC`, `toAreaId`, `toCoords`, and `Drivers`. They are defined as follows:
 
 * `timeDiff(t1: TIMESTAMP, t2: TIMESTAMP): BIGINT`: Converts two timestamps into UTC, subtracts `t1 - t2` and returns the time difference in milliseconds.
 

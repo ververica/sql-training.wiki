@@ -120,7 +120,7 @@ You should see the welcome screen of the CLI client.
    | |    | | | | | |   <   ____) | |__| | |____  | |____| | |  __/ | | | |_ 
    |_|    |_|_|_| |_|_|\_\ |_____/ \___\_\______|  \_____|_|_|\___|_| |_|\__|
           
-        Welcome! Enter HELP to list all available commands. QUIT to exit.
+        Welcome! Enter 'HELP;' to list all available commands. 'QUIT;' to exit.
 ```
 
 # Running a Simple Query
@@ -157,7 +157,7 @@ To leave the result visualization mode and terminate the query hit `q`.
 
 # Shutting Down the Training Environment
 
-You can leave the SQL CLI client by typing `quit` or `exit`.
+You can leave the SQL CLI client by typing `quit;` or `exit;`.
 
 The training environment is shut down by running
 

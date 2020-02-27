@@ -30,11 +30,11 @@ You can list all available tables using the `SHOW TABLES` command. It lists tabl
 
 ```bash
 Flink SQL> SHOW TABLES;
-Rides
-Fares
 DriverChanges
-Sink_TenMinPsgCnts
+Fares
+Rides
 Sink_AreaCnts
+Sink_TenMinPsgCnts
 ```
 
 You can check the schema of a table using the `DESCRIBE` command as shown in the following:
@@ -174,18 +174,26 @@ You can leave the result visualization mode by pressing `q`. The mode provides m
 
 The training environment provides a set of user-defined functions for the training data. 
 
-In order to list all user-defined functions use the `SHOW FUNCTIONS` statement: 
+In order to list all available functions (including user-defined functions) use the `SHOW FUNCTIONS` statement: 
 
 ```bash
 Flink SQL> SHOW FUNCTIONS;
-timeDiff
-toCoords
-isInNYC
-toAreaId
-Drivers
+abs
+acos
+and
+array
+as
+asc
+asin
+at
+atan
+atan2
+avg
+between
+...
 ```
 
-The functions are defined as follows:
+We provide five user-defined functions for the training `timeDiff`, `toCoords`, `isInNYC`, `toAreaId`, and `Drivers`. They are defined as follows:
 
 * `timeDiff(t1: TIMESTAMP, t2: TIMESTAMP): BIGINT`: Converts two timestamps into UTC, subtracts `t1 - t2` and returns the time difference in milliseconds.
 
@@ -274,7 +282,7 @@ The query filters by using the UDF `isInNYC`.
 
 Create a view `nyc_view` for all ride events that happened in New York City.
 
-The output of `SELECT * FROM nyc_view` should be equal to the output of the previous exercise.
+The output of `SELECT * FROM nyc_view;` should be equal to the output of the previous exercise.
 
 <details>
 <summary>Click to see the solution.</summary>
@@ -293,7 +301,7 @@ The statement creates a view from the query of the previous exercise.
 
 Create a view `nyc_area_view` and enrich all ride events with their area id.
 
-The output of `SELECT * FROM nyc_area_view` should look similar to:
+The output of `SELECT * FROM nyc_area_view;` should look similar to:
 
 ```
 rideId            taxiId           isStart            areaId                  rideTime      psgCnt

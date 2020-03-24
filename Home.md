@@ -1,6 +1,6 @@
 # Welcome to the Apache Flink® SQL Training
 
-In this training, you will learn how to write SQL query that are continuously executed by Apache Flink on data streams.
+In this training, you will learn how to write SQL queries that are continuously executed on data streams by Apache Flink.
 
 The training is based on Flink's SQL CLI client, an interactive client to submit SQL queries to Flink and visualize the results. We assume basic knowledge of SQL. 
 

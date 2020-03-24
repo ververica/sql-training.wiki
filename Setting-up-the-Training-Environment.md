@@ -165,6 +165,6 @@ docker-compose down
 
 # Troubleshooting
 
-If the training environment becomes unresponsive, restart the Docker engine, and to provide more resources to Docker. 
+If the training environment becomes unresponsive, restart the Docker engine, and provide more resources to Docker. 
 
-We have made good experiences with running Docker at 3-4 GB memory and 3-4 CPU cores.
+We have had good experiences with running Docker at 3-4 GB memory and 3-4 CPU cores.

@@ -189,7 +189,7 @@ The following exercise processes data by continuously updating its results with 
 
 ### Average Number of Persons Leaving an Area Per Hour
 
-For this exercise, you should compute for each area in New York City the average number of persons that are leaving the area per hour.
+For this exercise, you should compute for each area in New York City the average number of persons that are leaving the area per hour. For simplicity let's assume that all rides start in another area in which they end.
 
 <details>
 <summary>Click here for hints.</summary>

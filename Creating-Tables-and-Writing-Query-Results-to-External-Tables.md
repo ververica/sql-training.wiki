@@ -2,8 +2,7 @@ This session discusses the ecosystem of Flink's Table API and SQL support and ho
 
 Specifically, you will learn 
 
-* how to embed SQL and Table API queries in DataStream or DataSet programs.
-* how to define source and sink tables
+* how to create source and sink tables
 * how to write query results to external tables.
 
 # Slides

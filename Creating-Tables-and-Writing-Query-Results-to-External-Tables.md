@@ -1,13 +1,13 @@
-This session discusses the ecosystem of Flink's Table API and SQL support and how to write query results to external tables.
+This session discusses how to connect and integrate Flink SQL with external systems.
 
 Specifically, you will learn 
 
-* how to create source and sink tables
-* how to write query results to external tables.
+* how to create tables to read and write data.
+* how to write query results to external systems.
 
 # Slides
 
-* [SQL and Table API Ecosystem](https://github.com/ververica/sql-training/blob/master/slides/sql-training-05-SQL-ecosystem.pdf)
+* [Creating Tables and Writing Query Results to External Systems](https://github.com/ververica/sql-training/blob/master/slides/sql-training-06-DDL-INSERT_INTO.pdf)
 
 # Hands-On Exercises
 

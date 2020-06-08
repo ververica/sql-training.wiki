@@ -1,6 +1,6 @@
 Flink SQL supports three common ways to join streaming data:
 
-* Interval Joins
+* Time-Windowed Joins
 * Temporal Table Joins
 * Regular (Fully-Materializing) Joins
 
@@ -12,9 +12,9 @@ This session shows you when and how to use the different types of joins.
 
 # Hands-On Exercises
 
-## Interval Joins
+## Time-Windowed Joins
 
-An [Interval Join](https://ci.apache.org/projects/flink/flink-docs-release-1.10/dev/table/streaming/joins.html#time-windowed-joins) is a join with a temporal join window predicate. The window predicate defines for two records of both input tables how much their timestamps may be apart from each other to qualify for the join.
+A [time-windowed join](https://ci.apache.org/projects/flink/flink-docs-release-1.10/dev/table/streaming/joins.html#time-windowed-joins) is a join with a temporal join window predicate. The window predicate defines for two records of both input tables how much their timestamps may be apart from each other to qualify for the join.
 
 Due to the temporal relationship of the input tables, the join operator does not need to maintain any of the input tables completely in state. Instead, only the relevant tail of the stream is kept in state.
 
@@ -82,7 +82,7 @@ We are only interested in rides that start and end in New York City and take les
 
 ----
 * Filter the `Rides` table to separate start and end events.
-* Use an Interval Join to associate the start and end events of a ride. Only join an end event if it arrives within 2 hours after a start event has arrived.
+* Use a time-windowed join to associate the start and end events of a ride. Only join an end event if it arrives within 2 hours after a start event has arrived.
 * Use the provided `timeDiff` function to return the difference of two timestamps in milliseconds.
 
 ----
@@ -123,7 +123,7 @@ WHERE
   e.rideTime BETWEEN s.rideTime AND s.rideTime + INTERVAL '2' HOUR;
 ```
 
-This query performs an Interval Join between two subqueries. The first subquery `s` returns the start events within New York City. The second subquery `e` returns the end events within New York City.
+This query performs a time-windowed join between two subqueries. The first subquery `s` returns the start events within New York City. The second subquery `e` returns the end events within New York City.
 
 Both tables are joined on the `rideId` column. Additionally, the `WHERE` clause specifies time constraints between an end event and a start event. This ensures to only join two taxi rides if the end event arrives within 2 hours after the start event.
 

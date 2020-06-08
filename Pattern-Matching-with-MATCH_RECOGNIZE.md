@@ -8,7 +8,7 @@ Specifically, you will learn about
 
 # Slides
 
-* [Pattern Matching with MATCH_RECOGNIZE](https://github.com/ververica/sql-training/blob/master/slides/sql-training-04-pattern-matching.pdf)
+* [Pattern Matching with MATCH_RECOGNIZE](https://github.com/ververica/sql-training/blob/master/slides/sql-training-05-pattern-matching.pdf)
 
 # Hands-On Exercise
 

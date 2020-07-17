@@ -83,7 +83,7 @@ We are only interested in rides that start and end in New York City and take les
 ----
 * Filter the `Rides` table to separate start and end events.
 * Use a time-windowed join to associate the start and end events of a ride. Only join an end event if it arrives within 2 hours after a start event has arrived.
-* Use the provided `timeDiff` function to return the difference of two timestamps in milliseconds.
+* Use the built-in function [`TIMESTAMPDIFF(timepointunit, timepoint1, timepoint2)`](https://ci.apache.org/projects/flink/flink-docs-release-1.11/dev/table/functions/systemFunctions.html#temporal-functions) to compute the difference of two timestamps in minutes.
 
 ----
 </details>
@@ -114,7 +114,7 @@ rideId        durationMin
 ```sql
 SELECT
   s.rideId,
-  timeDiff(s.rideTime, e.rideTime) / 60000 AS durationMin
+  TIMESTAMPDIFF(MINUTE, s.rideTime, e.rideTime) AS durationMin
 FROM
   (SELECT * FROM Rides WHERE isStart AND isInNYC(lon, lat)) s,
   (SELECT * FROM Rides WHERE NOT isStart AND isInNYC(lon, lat)) e

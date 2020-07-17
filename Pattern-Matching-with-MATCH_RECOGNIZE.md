@@ -26,7 +26,7 @@ In this exercise we want to compute the duration of every taxi ride, i.e., the t
 ----
 * We are looking for a pattern per `rideId`.
 * The pattern consists of two types of events a start event followed by an end event.
-* Use the provided `timeDiff` function to return the difference of two timestamps in milliseconds.
+* Use the built-in function [`TIMESTAMPDIFF(timepointunit, timepoint1, timepoint2)`](https://ci.apache.org/projects/flink/flink-docs-release-1.11/dev/table/functions/systemFunctions.html#temporal-functions) to compute the difference of two timestamps in minutes.
 
 ----
 </details>
@@ -55,7 +55,7 @@ rideId        durationMin
 
 ----
 ```sql
-SELECT rideId, timeDiff(startT, endT) / 60000 AS durationMin
+SELECT rideId, TIMESTAMPDIFF(MINUTE, startT, endT) AS durationMin
 FROM Rides
 MATCH_RECOGNIZE (
   PARTITION BY rideId
@@ -73,7 +73,7 @@ MATCH_RECOGNIZE (
 
 This query matches start and end events of the same ride, i.e., that have the same ride id. 
 By partitioning the table on `rideId`, only rides with the same id are processed together.
-Events are then distinguished into a start event `S` and an end event `E` and the pattern to match is defined as `(S E)`, i.e., exactly one `S` followed by exactly one `E`. Finally, we emit for each match, the `rideId` and the timestamps of the start and end events, and compute the ride duration in the `SELECT` clause using the `timeDiff` function.
+Events are then distinguished into a start event `S` and an end event `E` and the pattern to match is defined as `(S E)`, i.e., exactly one `S` followed by exactly one `E`. Finally, we emit for each match, the `rideId` and the timestamps of the start and end events, and compute the ride duration in the `SELECT` clause using the `TIMESTAMPDIFF` function.
 
 ----
 </details>

@@ -143,9 +143,7 @@ between
 ...
 ```
 
-We provide five user-defined functions for the training `timeDiff`, `isInNYC`, `toAreaId`, `toCoords`, and `Drivers`. They are defined as follows:
-
-* `timeDiff(t1: TIMESTAMP, t2: TIMESTAMP): BIGINT`: Converts two timestamps into UTC, subtracts `t1 - t2` and returns the time difference in milliseconds.
+We provide four user-defined functions for the training `isInNYC`, `toAreaId`, `toCoords`, and `Drivers`. They are defined as follows:
 
 * `isInNYC(lon: FLOAT, lat: FLOAT): BOOLEAN`: Checks if a location is within the NYC area.
 

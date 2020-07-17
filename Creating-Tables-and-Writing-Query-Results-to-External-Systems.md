@@ -31,14 +31,12 @@ CREATE TABLE TenMinPsgCnts (
   cntEnd TIMESTAMP(3),
   cnt BIGINT
 ) WITH (
-  'connector.type' = 'kafka',
-  'connector.version' = 'universal',
-  'connector.topic' = 'TenMinPsgCnts',
-  'connector.startup-mode' = 'earliest-offset',
-  'connector.properties.zookeeper.connect' = 'zookeeper:2181',
-  'connector.properties.bootstrap.servers' = 'kafka:9092',
-  'connector.properties.group.id' = 'flinksql',
-  'format.type' = 'json'
+  'connector' = 'kafka',
+  'topic' = 'TenMinPsgCnts',
+  'properties.bootstrap.servers' = 'kafka:9092',
+  'properties.group.id' = 'flinksql',
+  'scan.startup.mode' = 'earliest-offset',
+  'format' = 'json'
 );
 ```
 
@@ -101,17 +99,17 @@ First we define the sink table `AreaCnts` which is backed by a table with the sa
 
 ```sql
 CREATE TABLE AreaCnts (
-  areaId INT,
+  areaId INT PRIMARY KEY NOT ENFORCED,
   cnt BIGINT
 ) WITH (
-  'connector.type' = 'jdbc',
-  'connector.url' = 'jdbc:mysql://mysql:3306/flinksql',
-  'connector.table' = 'AreaCnts',
-  'connector.username' = 'flink',
-  'connector.password' = 'secret',
-  'connector.write.flush.interval' = '1s',
-  'connector.write.flush.max-rows' = '1000',
-  'connector.write.max-retries' = '3'
+  'connector' = 'jdbc',
+  'url' = 'jdbc:mysql://mysql:3306/flinksql',
+  'table-name' = 'AreaCnts',
+  'username' = 'flink',
+  'password' = 'secret',
+  'sink.buffer-flush.interval' = '1s',
+  'sink.buffer-flush.max-rows' = '1000',
+  'sink.max-retries' = '3'
 );
 ```
 

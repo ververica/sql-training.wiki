@@ -13,10 +13,10 @@ In this session you will learn about
 
 The following documentation pages might be useful during the training:
 
-* [Streaming Concepts](https://ci.apache.org/projects/flink/flink-docs-release-1.10/dev/table/streaming/) - Streaming-specific documentation for Flink SQL such as configuration of time attributes and handling of updating results.
-* [Flink SQL](https://ci.apache.org/projects/flink/flink-docs-release-1.10/dev/table/sql/) - Documentation of SQL coverage.
-* [Built-In Functions](https://ci.apache.org/projects/flink/flink-docs-release-1.10/dev/table/functions/systemFunctions.html) - Documentation of built-in functions.
-* [Flink SQL Client](https://ci.apache.org/projects/flink/flink-docs-release-1.10/dev/table/sqlClient.html) - Documentation for the SQL Client and its configuration.
+* [Streaming Concepts](https://ci.apache.org/projects/flink/flink-docs-release-1.11/dev/table/streaming/) - Streaming-specific documentation for Flink SQL such as configuration of time attributes and handling of updating results.
+* [Flink SQL](https://ci.apache.org/projects/flink/flink-docs-release-1.11/dev/table/sql/) - Documentation of SQL coverage.
+* [Built-In Functions](https://ci.apache.org/projects/flink/flink-docs-release-1.11/dev/table/functions/systemFunctions.html) - Documentation of built-in functions.
+* [Flink SQL Client](https://ci.apache.org/projects/flink/flink-docs-release-1.11/dev/table/sqlClient.html) - Documentation for the SQL Client and its configuration.
 
 # Introduction to the Training Environment
 
@@ -151,7 +151,7 @@ We provide four user-defined functions for the training `isInNYC`, `toAreaId`, `
 
 * `toCoords(areaId: INT): [lon: FLOAT, lat: FLOAT]`: Reverse method of `getAreaId` to compute the longitude and latitude of the center of an area cell.
 
-* `Drivers(ts: TIMESTAMP): Table(taxiId: BIGINT, driverId: BIGINT, usageStartTime: TIMESTAMP)` is a special table-valued function, a so-called [Temporal Table Function](https://ci.apache.org/projects/flink/flink-docs-release-1.10/dev/table/streaming/temporal_tables.html#temporal-table-functions) that returns for a timestamp `ts` for every taxi the driver that most recently used it. This function will be discussed in the context of joins.
+* `Drivers(ts: TIMESTAMP): Table(taxiId: BIGINT, driverId: BIGINT, usageStartTime: TIMESTAMP)` is a special table-valued function, a so-called [Temporal Table Function](https://ci.apache.org/projects/flink/flink-docs-release-1.11/dev/table/streaming/temporal_tables.html#temporal-table-function) that returns for a timestamp `ts` for every taxi the driver that most recently used it. This function will be discussed in the context of joins.
 
 ## Views
 

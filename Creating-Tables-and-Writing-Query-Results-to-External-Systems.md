@@ -91,6 +91,81 @@ GROUP BY TUMBLE(rideTime, INTERVAL '10' MINUTE);
 ----
 </details>
 
+## Writing an Append-only Table as partitioned CSV files to S3
+
+Specify a query that cleanses the data of the Rides table by joining the start and end events  and filtering out all rides that do not start and end in New York City. The result of the cleansing query shall be written as CSV files to a filesystem in hourly partitions.
+
+First, we define the sink table `CleansedRides` which is backed by a directory in an S3-compatible storage system. The following DDL statement configures the `filesystem` connector to partition the rows based on the `tHour` attribute and write them to CSV-formatted files.
+
+```sql
+CREATE TABLE CleansedRides (
+  rideId BIGINT,
+  taxiId BIGINT,
+  startTime TIMESTAMP(3),
+  endTime TIMESTAMP(3),
+  startLon FLOAT,
+  startLat FLOAT,
+  endLon FLOAT,
+  endLat FLOAT,
+  psgCnt INT,
+  tHour STRING)
+PARTITIONED BY (tHour)
+WITH (
+  'connector'='filesystem',
+  'path'='s3://sql-training/cleansed-rides',
+  'format'='csv'
+);
+```
+
+**Note:** We're using CSV here because it is a human-readable format. In a production setting you would probably use a more read-efficient, columnar format, such as [Apache Parquet](https://parquet.apache.org) or [Apache ORC](https://orc.apache.org) which are also supported by Flink.
+
+The training environment includes [Minio](https://min.io/), an S3-compatible storage system. 
+You can access its web UI by opening [http://localhost:9000](http://localhost:9000) and entering 'flink-sql' for both user name and password.
+The `cleansed-rides` folder won't be created until you submit a query that writes to the `CleansedRides` table. The filesystem connector writes partitions as part files. A part file can only be downloaded via the web UI after it was completed and a new part file was started.
+
+The content of a part file should look as follows:
+
+```bash
+9,2013000009,"2013-01-01 00:00:00","2013-01-01 00:02:44",-73.99988,40.743343,-74.00371,40.74828,1
+15,2013000015,"2013-01-01 00:00:00","2013-01-01 00:03:00",-73.95412,40.778343,-73.94182,40.79548,2
+14,2013000014,"2013-01-01 00:00:00","2013-01-01 00:04:00",-74.00797,40.747204,-74.0073,40.73818,6
+34,2013000034,"2013-01-01 00:00:00","2013-01-01 00:04:00",-73.934555,40.750957,-73.91633,40.76224,5
+35,2013000035,"2013-01-01 00:00:00","2013-01-01 00:03:00",-74.0014,40.72261,-73.99818,40.729485,6
+```
+
+**Note:** An `INSERT INTO` query cannot be stopped from the CLI client yet. Please use the Flink web UI (at [http://localhost:8081](http://localhost:8081)) to inspect the query and cancel it.
+
+<details>
+<summary>Click here for hints.</summary>
+
+----
+* To join the start and end events, you should use a time-windowed join with the same join condition as the solution of the ["Compute the Ride Duration" exercise](Joining-Dynamic-Tables#compute-the-ride-duration).
+* Use the built-in `DATE_FORMAT` function to format the `tHour` field.
+* Use the user-defined function `isInNYC` to check if a pair of longitude-latitude coordinates is located in New York City.
+----
+</details>
+
+<details>
+<summary>Click to see the solution.</summary>
+
+----
+```sql
+INSERT INTO CleansedRides 
+SELECT 
+  s.rideId, s.taxiId, s.rideTime, CAST(e.rideTime AS TIMESTAMP(3)), 
+  s.lon, s.lat, e.lon, e.lat, s.psgCnt, 
+  DATE_FORMAT(s.rideTime, 'yyyy-MM-dd_HH-00')
+FROM 
+  (SELECT * FROM Rides WHERE isStart AND isInNYC(lon, lat)) s,
+  (SELECT * FROM Rides WHERE NOT isStart AND isInNYC(lon, lat)) e
+WHERE 
+  s.rideId = e.rideId AND 
+  e.rideTime BETWEEN s.rideTime AND s.rideTime + INTERVAL '2' HOUR;
+```
+
+----
+</details>
+
 ## Maintaining a Continuously Updated Materialized View in MySQL
 
 Specify a query that maintains a materialized view consisting of the number of departing rides per area in a MySQL table `AreaCnts`.

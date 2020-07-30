@@ -91,7 +91,7 @@ GROUP BY TUMBLE(rideTime, INTERVAL '10' MINUTE);
 ----
 </details>
 
-## Writing an Append-only Table as partitioned CSV files to S3
+## Writing an Append-only Table as Partitioned CSV Files to S3
 
 Specify a query that cleanses the data of the Rides table by joining the start and end events  and filtering out all rides that do not start and end in New York City. The result of the cleansing query shall be written as CSV files to a filesystem in hourly partitions.
 

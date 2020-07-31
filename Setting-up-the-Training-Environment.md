@@ -5,8 +5,8 @@ The training environment is set up using Docker Compose. The Docker Compose setu
 * a Flink SQL client container to submit queries and visualize their results,
 * a Flink master and a Flink worker container to execute queries,
 * an Apache Kafka container to produce input streams and consume result streams,
-* an Apache Zookeeper container (required by Kafka), and
-* a MySQL container to maintain an external materialized table.
+* an Apache Zookeeper container (required by Kafka), 
+* a MySQL container to maintain an external materialized table, and
 * a Minio container to provide an S3-compatible storage
 
 All containers are started from images that are publicly available on Docker Hub.

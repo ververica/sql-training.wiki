@@ -125,7 +125,7 @@ FROM
       rideTime,
       SUM(psgCnt) OVER w AS peopleCnt
     FROM
-      (SELECT toAreaId(lon, lat) AS areaId, rideTime, psgCnt FROM Rides WHERE isStart)
+      (SELECT toAreaId(lon, lat) AS areaId, rideTime, psgCnt FROM Rides WHERE isStart AND isInNYC(lon, lat))
     WINDOW w AS (
       PARTITION BY areaId
       ORDER BY rideTime RANGE BETWEEN INTERVAL '10' MINUTE PRECEDING AND CURRENT ROW

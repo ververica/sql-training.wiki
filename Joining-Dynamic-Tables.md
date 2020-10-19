@@ -1,6 +1,6 @@
 Flink SQL supports three common ways to join streaming data:
 
-* Time-Windowed Joins
+* Interval Joins
 * Temporal Table Joins
 * Regular (Fully-Materializing) Joins
 
@@ -12,9 +12,9 @@ This session shows you when and how to use the different types of joins.
 
 # Hands-On Exercises
 
-## Time-Windowed Joins
+## Interval Joins
 
-A [time-windowed join](https://ci.apache.org/projects/flink/flink-docs-release-1.11/dev/table/streaming/joins.html#time-windowed-joins) is a join with a temporal join window predicate. The window predicate defines for two records of both input tables how much their timestamps may be apart from each other to qualify for the join.
+An [interval join](https://ci.apache.org/projects/flink/flink-docs-release-1.11/dev/table/streaming/joins.html#interval-joins) is a join with a temporal join interval predicate. The interval predicate defines for two records of both input tables how much their timestamps may be apart from each other to qualify for the join.
 
 Due to the temporal relationship of the input tables, the join operator does not need to maintain any of the input tables completely in state. Instead, only the relevant tail of the stream is kept in state.
 
@@ -66,7 +66,7 @@ GROUP BY
   HOUR(r.rideTime), r.psgCnt;
 ```
 
-The query joins ride end events of the `Rides` table with payment events of the `Fares` table on the `rideId` key and their timestamps. The window join condition joins a payment and a ride event if the `payTime` attribute is at most 5 minutes earlier than the `rideTime` attribute. After both tables are joined, the query groups by the hour of day (computed with the `HOUR` function) and computes the average tip.
+The query joins ride end events of the `Rides` table with payment events of the `Fares` table on the `rideId` key and their timestamps. The interval join condition joins a payment and a ride event if the `payTime` attribute is at most 5 minutes earlier than the `rideTime` attribute. After both tables are joined, the query groups by the hour of day (computed with the `HOUR` function) and computes the average tip.
 
 ----
 </details>
@@ -82,7 +82,7 @@ We are only interested in rides that start and end in New York City and take les
 
 ----
 * Filter the `Rides` table to separate start and end events.
-* Use a time-windowed join to associate the start and end events of a ride. Only join an end event if it arrives within 2 hours after a start event has arrived.
+* Use an interval join to associate the start and end events of a ride. Only join an end event if it arrives within 2 hours after a start event has arrived.
 * Use the built-in function [`TIMESTAMPDIFF(timepointunit, timepoint1, timepoint2)`](https://ci.apache.org/projects/flink/flink-docs-release-1.11/dev/table/functions/systemFunctions.html#temporal-functions) to compute the difference of two timestamps in minutes.
 
 ----
@@ -123,7 +123,7 @@ WHERE
   e.rideTime BETWEEN s.rideTime AND s.rideTime + INTERVAL '2' HOUR;
 ```
 
-This query performs a time-windowed join between two subqueries. The first subquery `s` returns the start events within New York City. The second subquery `e` returns the end events within New York City.
+This query performs an interval join between two subqueries. The first subquery `s` returns the start events within New York City. The second subquery `e` returns the end events within New York City.
 
 Both tables are joined on the `rideId` column. Additionally, the `WHERE` clause specifies time constraints between an end event and a start event. This ensures to only join two taxi rides if the end event arrives within 2 hours after the start event.
 
